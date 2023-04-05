@@ -27,7 +27,7 @@
             </div>
             <div class="grid-content">
               <div>
-                <div style="height:20px; background: white">问题维度识别</div>
+                <div style="height:20px;">问题维度识别</div>
                 <div class="comment">
                   <el-button type="text" size="15px">1、商品价格、</el-button>
                   <el-button type="text" size="15px">2、商品质量、功能等</el-button>
