@@ -180,7 +180,7 @@
   </div>
 </template>
 
-<style>
+<style scoped>
 .el-header {
   background-color: #b3c0d1;
   color: #333;

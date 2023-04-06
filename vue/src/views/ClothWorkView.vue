@@ -1,8 +1,12 @@
 <template>
   <div style="height: 100%">
     <el-container style="height: 100%" direction="vertical">
-      <div style="border-bottom: 1px solid #e6e6e6" >
-        <el-page-header @back="goBack" content="衣物标注" style="margin-left: 20px; line-height:50px;" >
+      <div style="border-bottom: 1px solid #e6e6e6">
+        <el-page-header
+          @back="goBack"
+          content="衣物标注"
+          style="margin-left: 20px; line-height: 50px"
+        >
         </el-page-header>
       </div>
 
@@ -10,18 +14,23 @@
         <el-row :gutter="20" type="flex" justify="center">
           <el-col>
             <div class="grid-content">
-              <el-image :src="require('@/assets/cloth1.jpg')">
-              </el-image>
+              <el-image :src="require('@/assets/cloth1.jpg')"> </el-image>
             </div>
           </el-col>
           <el-col>
             <div class="grid-content">
-
               <!-- 上、下条标注 -->
-              <div style="height:60px">
+              <div style="height: 60px">
                 <el-button-group>
-                  <el-button size="small" type="primary" icon="el-icon-arrow-left">上一条</el-button>
-                  <el-button size="small" type="primary">下一条<i class="el-icon-arrow-right el-icon--right"></i></el-button>
+                  <el-button
+                    size="small"
+                    type="primary"
+                    icon="el-icon-arrow-left"
+                    >上一条</el-button
+                  >
+                  <el-button size="small" type="primary"
+                    >下一条<i class="el-icon-arrow-right el-icon--right"></i
+                  ></el-button>
                 </el-button-group>
               </div>
 
@@ -40,20 +49,20 @@
                   </el-radio-group>
                 </el-form-item>
                 <el-form-item>
-                  <el-button size="small" type="primary" @click="onSubmit">确认</el-button>
+                  <el-button size="small" type="primary" @click="onSubmit"
+                    >确认</el-button
+                  >
                 </el-form-item>
               </el-form>
-              
             </div>
           </el-col>
         </el-row>
       </el-main>
-
     </el-container>
   </div>
 </template>
 
-<style>
+<style scoped>
 .el-row {
   margin-bottom: 20px;
   &:last-child {
@@ -73,13 +82,13 @@
   padding: 10px 0;
   background-color: #f9fafc;
 }
-.el-image{
+.el-image {
   width: 60%;
   height: 60%;
   display: block;
   margin: auto;
 }
-.el-form{
+.el-form {
   border-left: 2px solid #d9edf7;
   border-right: 2px solid #d9edf7;
   border-top: 2px solid #d9edf7;
@@ -87,41 +96,40 @@
   border-top-left-radius: 3px;
   border-top-right-radius: 3px;
 }
-.el-form-item{
+.el-form-item {
   border-bottom: 2px solid #d9edf7;
 }
-.el-radio-group{
+.el-radio-group {
   line-height: 25px;
   margin-top: 10px;
   padding-left: 20px;
   margin-bottom: 0%;
 }
-
 </style>
 
 <script>
-  export default {
-    data () {
-      return {
-        radio: 1,
-        form:{
-          resource: '',
-        }
-      };
-    },
-    methods: {
-      goBack() {
-        this.$confirm('是否返回','提示',{
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'info'
-        }).then(()=>{
-          window.history.back();
-        })
+export default {
+  data() {
+    return {
+      radio: 1,
+      form: {
+        resource: "",
       },
-      onsubmit(){
-        console.log("submit")
-      }
-    }
-  }
+    };
+  },
+  methods: {
+    goBack() {
+      this.$confirm("是否返回", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "info",
+      }).then(() => {
+        window.history.back();
+      });
+    },
+    onsubmit() {
+      console.log("submit");
+    },
+  },
+};
 </script>

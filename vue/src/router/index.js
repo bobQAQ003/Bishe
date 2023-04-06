@@ -27,6 +27,16 @@ const routes = [
     component: HomeView
   },
   {
+    path: '/food',
+    name: 'food',
+    component: () => import('../views/FoodWorkView.vue')
+  },
+  {
+    path: '/ele',
+    name: 'ele',
+    component: () => import('../views/Ele-ApplianceWork.vue')
+  },
+  {
     path: '/user',
     name: 'user',
     component: () => import('../views/UserView.vue')

@@ -90,8 +90,8 @@
                     margin-bottom: 15px;
                   "
                 >
-                  <el-button round size="medium" @click="open">接取任务</el-button>
-                  <el-button @click="jump" round size="medium" >立即体验</el-button>
+                  <el-button round size="medium" @click="addtowork">接取任务</el-button>
+                  <el-button @click="to_cloth" round size="medium" >立即体验</el-button>
                 </div>
               </div>
             </el-col>
@@ -248,8 +248,8 @@
                     margin-bottom: 15px;
                   "
                 >
-                  <el-button round size="medium">接取任务</el-button>
-                  <el-button round size="medium">立即体验</el-button>
+                  <el-button round size="medium" @click="addtowork">接取任务</el-button>
+                  <el-button round size="medium" @click="to_ele">立即体验</el-button>
                 </div>
               </div>
             </el-col>
@@ -327,8 +327,8 @@
                     margin-bottom: 15px;
                   "
                 >
-                  <el-button round size="medium">接取任务</el-button>
-                  <el-button round size="medium">立即体验</el-button>
+                  <el-button round size="medium" @click="addtowork">接取任务</el-button>
+                  <el-button round size="medium" @click="to_food">立即体验</el-button>
                 </div>
               </div>
             </el-col>
@@ -417,10 +417,16 @@ export default {
     };
   },
   methods: {
-    jump(){
+    to_cloth(){
       this.$router.push('/cloth')
     },
-    open(){
+    to_food(){
+      this.$router.push('/food')
+    },
+    to_ele(){
+      this.$router.push('/ele')
+    },
+    addtowork(){
       this.$confirm('是否选择该任务？','提示',{
         confirmButtonText: '确定',
         cancelButtonText: '取消',
