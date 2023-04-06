@@ -90,7 +90,7 @@
                     margin-bottom: 15px;
                   "
                 >
-                  <el-button round size="medium">接取任务</el-button>
+                  <el-button round size="medium" @click="open">接取任务</el-button>
                   <el-button @click="jump" round size="medium" >立即体验</el-button>
                 </div>
               </div>
@@ -419,6 +419,23 @@ export default {
   methods: {
     jump(){
       this.$router.push('/work')
+    },
+    open(){
+      this.$confirm('是否选择该任务？','提示',{
+        confirmButtonText: '确定',
+        confirmButtonText: '取消',
+        type: 'info'
+      }).then(() =>{
+          this.$message({
+            type: 'success',
+            message: '添加成功！'
+          });
+      }).catch(()=>{
+        this.$message({
+          type: 'info',
+          message: '已取消添加'
+        });
+      });
     }
   },
 };

@@ -1,8 +1,8 @@
 <template>
   <div style="height: 100%">
     <el-container style="height: 100%" direction="vertical">
-      <div style="align-items: center;">
-        <el-page-header @back="goBack" content="详情页面">
+      <div style="align-items: center;" >
+        <el-page-header @back="goBack" content="详情页面" style="line-height:50px">
         </el-page-header>
       </div>
 
