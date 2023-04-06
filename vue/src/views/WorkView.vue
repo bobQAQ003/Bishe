@@ -80,7 +80,13 @@
     },
     methods: {
       goBack() {
-        console.log('go back');
+        this.$confirm('是否返回','提示',{
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'info'
+        }).then(()=>{
+          window.history.back();
+        })
       }
     }
   }

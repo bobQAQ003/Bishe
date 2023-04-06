@@ -423,7 +423,7 @@ export default {
     open(){
       this.$confirm('是否选择该任务？','提示',{
         confirmButtonText: '确定',
-        confirmButtonText: '取消',
+        cancelButtonText: '取消',
         type: 'info'
       }).then(() =>{
           this.$message({
