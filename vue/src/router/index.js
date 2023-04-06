@@ -2,7 +2,6 @@ import Vue from 'vue'
 import VueRouter from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import BackEndView from '../views/BackEndView.vue'
-import AboutView from '../views/WorkView.vue'
 
 Vue.use(VueRouter)
 
@@ -13,13 +12,13 @@ const routes = [
     component: BackEndView
   },
   {
-    path: '/work',
-    name: 'work',
+    path: '/cloth',
+    name: 'cloth',
     //component: AboutView
     // route level code-splitting
     // this generates a separate chunk (about.[hash].js) for this route
     // which is lazy-loaded when the route is visited.
-    component: () => import(/* webpackChunkName: "about" */ '../views/WorkView.vue')
+    component: () => import(/* webpackChunkName: "about" */ '../views/ClothWorkView.vue')
 
   },
   {

@@ -418,7 +418,7 @@ export default {
   },
   methods: {
     jump(){
-      this.$router.push('/work')
+      this.$router.push('/cloth')
     },
     open(){
       this.$confirm('是否选择该任务？','提示',{
