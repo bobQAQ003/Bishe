@@ -1,102 +1,6 @@
 <template>
   <div style="height: 100%">
-    <el-container style="height: 100%">
-      <el-aside
-        width=" sideWidth+ 'px'"
-        style="
-          background-color: rgb(238, 241, 246);
-          height: 100%;
-          overflow-x: hidden;
-        "
-      >
-        <el-menu
-          :default-openeds="['1', '3']"
-          style="height: 100%; overflow-x: hidden"
-          background-color="rgb(48,65,86)"
-          text-color="#fff"
-          collapse-transition="false"
-          :collapse="isCollapse"
-        >
-          <div style="height: 60px; line-height: 60px; text-align: center">
-            <img
-              src="../assets/logo.png"
-              style="
-                width: 20px;
-                position: relative;
-                top: 5px;
-                magin-right: 10px;
-              "
-            />
-            <b style="color: white" v-show="!isCollapse">标注管理系统</b>
-          </div>
-          <el-submenu index="1">
-            <template slot="title">
-              <i class="el-icon-message"></i>
-              <span slot="title">导航一</span>
-            </template>
-            <el-menu-item-group>
-              <template slot="title">分组一</template>
-              <el-menu-item index="1-1">选项1</el-menu-item>
-            </el-menu-item-group>
-          </el-submenu>
-          <el-submenu index="2">
-            <template slot="title">
-              <i class="el-icon-menu"></i>
-              <span slot="title">导航二</span>
-            </template>
-            <el-menu-item-group>
-              <template slot="title">分组一</template>
-              <el-menu-item index="2-1">选项1</el-menu-item>
-            </el-menu-item-group>
-          </el-submenu>
-          <el-submenu index="3">
-            <template slot="title">
-              <i class="el-icon-setting"></i>
-              <span slot="title">导航三</span>
-            </template>
-            <el-menu-item-group>
-              <template slot="title">分组一</template>
-              <el-menu-item index="3-1">选项1</el-menu-item>
-            </el-menu-item-group>
-          </el-submenu>
-        </el-menu>
-      </el-aside>
-
       <el-container>
-        <el-header style="font-size: 12px; display: flex">
-          <div style="align-self: start; font-size: 20px; width: 20px">
-            <div
-              :class="collapseBtnCalss"
-              style="cursor: pointer; width: 20px"
-              @click="collapse"
-            ></div>
-          </div>
-
-          <div style="flex: 1; align-self: center">
-            <el-breadcrumb separator=" " style="margin-left: 20px">
-              <el-breadcrumb-item :to="{ path: '/' }"
-                >任务管理</el-breadcrumb-item
-              >
-              <el-breadcrumb-item :to="{ path: '/home' }"
-                >首页</el-breadcrumb-item
-              >
-              <el-breadcrumb-item>关于</el-breadcrumb-item>
-            </el-breadcrumb>
-          </div>
-
-          <el-dropdown style="width: 100px">
-            <div style="width: 100%; cursor: pointer">
-              <span>王小虎</span
-              ><i class="el-icon-arrow-down" style="margin-left: 5px"></i>
-            </div>
-            <el-dropdown-menu slot="dropdown">
-              <el-dropdown-item>查看</el-dropdown-item>
-              <el-dropdown-item>新增</el-dropdown-item>
-              <el-dropdown-item>删除</el-dropdown-item>
-            </el-dropdown-menu>
-          </el-dropdown>
-        </el-header>
-
         <el-main>
           <div style="margin: 10px">
             <el-input
@@ -176,7 +80,6 @@
           </div>
         </el-main>
       </el-container>
-    </el-container>
   </div>
 </template>
 

@@ -1,15 +1,20 @@
 import Vue from 'vue'
 import VueRouter from 'vue-router'
-import HomeView from '../views/HomeView.vue'
-import BackEndView from '../views/BackEndView.vue'
+import Index from '../views/Index.vue'
 
 Vue.use(VueRouter)
 
 const routes = [
   {
-    path: '/',
-    name: 'backend',
-    component: BackEndView
+    path: '/index',
+    name: 'index',
+    component: Index,
+    redirect: 'index/home',
+    children:[
+      {path: '/index/home',component: () => import('../views/HomeView.vue')},
+      {path: '/index/user',component: () => import('../views/UserView.vue')},
+      {path: '/index/backend',component: () => import('../views/BackEndView.vue')},
+    ]
   },
   {
     path: '/cloth',
@@ -22,11 +27,6 @@ const routes = [
 
   },
   {
-    path: '/home',
-    name: 'home',
-    component: HomeView
-  },
-  {
     path: '/food',
     name: 'food',
     component: () => import('../views/FoodWorkView.vue')
@@ -36,11 +36,6 @@ const routes = [
     name: 'ele',
     component: () => import('../views/Ele-ApplianceWork.vue')
   },
-  {
-    path: '/user',
-    name: 'user',
-    component: () => import('../views/UserView.vue')
-  }
 ]
 
 const router = new VueRouter({

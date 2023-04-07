@@ -1,19 +1,6 @@
 <template>
   <div style="height: 100%">
     <el-container style="height: 100%" direction="vertical">
-        <el-menu
-          :default-active="$route.path"
-          router
-          class="el-menu-demo"
-          mode="horizontal"
-          @select="handleSelect"
-        >
-          <el-menu-item index="/home">任务广场</el-menu-item>
-          <el-menu-item index="/">任务管理</el-menu-item>
-          <el-menu-item index="3" disabled>消息中心</el-menu-item>
-          <el-menu-item index="/user">个人中心</el-menu-item>
-        </el-menu>
-
         <el-main style="margin: 10px">
           <el-row :gutter="50" type="flex" justify="center">
             <el-col :span="5">
