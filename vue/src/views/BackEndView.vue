@@ -189,6 +189,7 @@
 
 .el-aside {
   color: #333;
+  height: 100%;
 }
 </style>
 
