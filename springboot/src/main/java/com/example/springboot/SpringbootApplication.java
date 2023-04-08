@@ -26,7 +26,7 @@ public class SpringbootApplication {
     }
 
     public  void Index(){
-        System.out.println("text");
+        System.out.println("test");
     }
 
 }
