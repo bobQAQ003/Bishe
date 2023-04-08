@@ -9,6 +9,6 @@ import java.util.List;
 
 @Mapper
 public interface UserMapper {
-    @Select("Select * from test")
+    @Select("select * from sys_user")
     List<User> findAll();
 }

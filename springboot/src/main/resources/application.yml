@@ -4,6 +4,6 @@ server:
 spring:
   datasource:
    driver-class-name: com.mysql.cj.jdbc.Driver
-   url: jdbc:mysql://localhost:3306/ssm_bishe?serverTimezone=GMT%2b8
-   username: ssm_bishe
-   password: szx123
+   url: jdbc:mysql://39.104.209.104:3306/bishe?serverTimezone=GMT%2b8
+   username: bishe
+   password: Szx123
