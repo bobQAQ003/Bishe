@@ -37,16 +37,11 @@
           </div>
 
           <el-table :data="tableData" border="stripe" stripe="true">
-            <el-table-column
-              prop="date"
-              label="日期"
-              width="140"
-            ></el-table-column>
-            <el-table-column
-              prop="name"
-              label="姓名"
-              width="120"
-            ></el-table-column>
+            <el-table-column prop="id" label="ID" width="80"></el-table-column>
+            <el-table-column prop="username" label="用户名" width="140"></el-table-column>
+            <el-table-column prop="nickname" label="昵称" width="120"></el-table-column>
+            <el-table-column prop="email" label="邮箱"></el-table-column>
+            <el-table-column prop="phone" label="电话"></el-table-column>
             <el-table-column prop="address" label="地址"></el-table-column>
             <el-table-column label="操作">
               <el-button type="success"
@@ -70,11 +65,11 @@
             <el-pagination
               @size-change="handleSizeChange"
               @current-change="handleCurrentChange"
-              :current-page="currentPage4"
-              :page-sizes="[5, 10, 15, 20]"
-              :page-size="5"
+              :current-page="pageNum"
+              :page-sizes="[2, 5, 10, 20]"
+              :page-size="pageSize"
               layout="total, sizes, prev, pager, next, jumper"
-              :total="400"
+              :total="total"
             >
             </el-pagination>
           </div>
@@ -108,12 +103,23 @@ export default {
       address: "上海市普陀区金沙江路 1518 弄",
     };
     return {
-      tableData: Array(20).fill(item),
+      tableData: [],
+      total: 0,
+      pageNum: 2,
+      pageSize: 2,
       collapseBtnCalss: "el-icon-s-fold",
       isCollapse: false,
       sideWidth: 200,
       value: this.value
     };
+  },
+  created(){
+    //请求分页查询shuju
+    fetch("http://localhost:9090/user/page?pageNum="+this.pageNum +"&pageSize=" + this.pageSize).then(res => res.json()).then(res =>{
+      console.log(res)
+      this.tableData = res.data
+      this.total = res.total
+    })
   },
   methods: {
     collapse() {
