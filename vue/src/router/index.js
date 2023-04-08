@@ -36,6 +36,11 @@ const routes = [
     name: 'ele',
     component: () => import('../views/Ele-ApplianceWork.vue')
   },
+  {
+    path: '/test',
+    name: 'test',
+    component: () => import('../views/Test.vue')
+  }
 ]
 
 const router = new VueRouter({
