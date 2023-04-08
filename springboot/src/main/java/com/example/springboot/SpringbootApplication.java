@@ -25,8 +25,6 @@ public class SpringbootApplication {
         return userMapper.findAll();
     }
 
-    public  void Index(){
-        System.out.println("test");
-    }
+
 
 }
