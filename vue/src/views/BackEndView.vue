@@ -29,7 +29,7 @@
             <el-button type="primary" @click="handleAdd"
               >新增 <i class="el-icon-circle-plus-outline"></i
             ></el-button>
-            <el-button type="danger"
+            <el-button type="danger" @click="delBatch"
               >批量删除 <i class="el-icon-remove-outline"></i
             ></el-button>
             <el-button type="primary"
@@ -40,7 +40,8 @@
             ></el-button>
           </div>
 
-          <el-table :data="tableData" border="stripe" stripe="true">
+          <el-table :data="tableData" border="stripe" stripe="true" @selection-change="handleSelectionChange">
+            <el-table-column type="selection" width="55"></el-table-column>
             <el-table-column prop="id" label="ID" width="80"></el-table-column>
             <el-table-column prop="username" label="用户名" width="140"></el-table-column>
             <el-table-column prop="nickname" label="昵称" width="120"></el-table-column>
@@ -124,15 +125,16 @@ export default {
   name: "backendView",
   data() {
     return {
-      tableData: [],
-      total: 0,
-      pageNum: 0,
-      pageSize: 5,
-      username: '',
+      tableData: [],              //表格数据
+      total: 0,                   //数据总条数
+      pageNum: 0,                 //当前页码 0表示第一页
+      pageSize: 2,                //每页展示条数
+      username: '',               //用在url的拼接，用于模糊查询
       email: '',
       address: '',
-      dialogFormVisible: false,
-      form:{},
+      dialogFormVisible: false,   //提交、编辑表单的展示
+      form:{},                    //表单内容存储
+      multipleSelection: [],      //多选框选中的内容
       value: this.value
     };
   },
@@ -207,7 +209,32 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-          request.delete("/user/"+id).then(res => {
+        request.delete("/user/"+id).then(res => {
+          if(res){
+            this.$message.success("删除成功")
+            this.load()
+          }else{
+            this.$message.error("删除失败")
+            this.load()
+          }
+        })
+      }).catch(() => {
+          this.$message.info("已取消删除")
+      })
+    },
+    //批量删除
+    handleSelectionChange(val){
+      console.log(val)
+      this.multipleSelection = val
+    },
+    delBatch(){
+      let ids = this.multipleSelection.map(v => v.id)
+      this.$confirm('是否删除所选记录?','提示',{
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        request.post("/user/del/batch",ids).then(res => {
           if(res){
             this.$message.success("删除成功")
             this.load()

@@ -40,6 +40,12 @@ public class UserController {
         return userService.removeById(id);
     }
 
+    //批量删除
+    @PostMapping("/del/batch")
+    public boolean deleteBatch(@RequestBody List<Integer> ids) {
+        return userService.removeByIds(ids);
+    }
+
     //分页查询
     @GetMapping("/page")
     public IPage<User> findPage(@RequestParam Integer pageNum,
