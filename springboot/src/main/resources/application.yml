@@ -7,3 +7,6 @@ spring:
    url: jdbc:mysql://39.104.209.104:3306/bishe?serverTimezone=GMT%2b8
    username: bishe
    password: Szx123
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl

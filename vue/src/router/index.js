@@ -6,6 +6,10 @@ Vue.use(VueRouter)
 
 const routes = [
   {
+    path:'/',
+    redirect: '/index/home'
+  },
+  {
     path: '/index',
     name: 'index',
     component: Index,
