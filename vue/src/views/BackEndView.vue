@@ -20,9 +20,9 @@
           </div>
 
           <div style="margin: 10px">
-            <el-button type="primary" @click="handleAdd"
+            <!-- <el-button type="primary" @click="handleAdd"
               >新增 <i class="el-icon-circle-plus-outline"></i
-            ></el-button>
+            ></el-button> -->
             <el-button type="danger" @click="delBatch"
               >批量删除 <i class="el-icon-remove-outline"></i
             ></el-button>
@@ -43,7 +43,7 @@
             <el-table-column label="操作">
               <template slot-scope="scope">
                 <el-button type="success" @click="handleEdit(scope.row)">编辑<i class="el-icon-edit"></i></el-button>
-                <el-button type="danger" @click="handleDelete(scope.row.idTask)">删除<i class="el-icon-remove-outline"></i></el-button>
+                <el-button type="danger" @click="handleDelete(scope.row)">删除<i class="el-icon-remove-outline"></i></el-button>
               </template>
             </el-table-column>
             <el-table-column label="评分">
@@ -121,11 +121,12 @@ export default {
       total: 0,                   //数据总条数
       pageNum: 0,                 //当前页码 0表示第一页
       pageSize: 5,                //每页展示条数
-      title: '',               //用在url的拼接，用于模糊查询;以及搜索绑定
+      title: '',                  //用在url的拼接，用于模糊查询;以及搜索绑定
       taskType: '',
       dialogFormVisible: false,   //提交、编辑表单的展示
       form:{},                    //表单内容存储
       multipleSelection: [],      //多选框选中的内容
+      delTask: {},                //逻辑删除的任务
       value: this.value
     };
   },
@@ -148,9 +149,19 @@ export default {
             taskType: this.taskType,
           }
         }).then(res => {
-          console.log(res)
-          this.tableData = res.records
-          this.total = res.total
+          //console.log("records",res.records)
+          //只展示已选的任务
+          let tempData = [],num=0
+          for(let item of res.records){
+            console.log("item:",item);
+            if(item.chosed == 1){
+              tempData.push(item)
+              num++
+            }
+          }
+          //console.log("tableData:",this.tableData);
+          this.tableData = tempData
+          this.total = num
         })
     },
     //搜索重置
@@ -183,23 +194,21 @@ export default {
         }
       })
     },
-    handleAdd(){
-      this.dialogFormVisible = true
-      this.form = {}
-    },
     //编辑操作
     handleEdit(row){
       this.form = row
       this.dialogFormVisible =true
     },
-    //删除操作
-    handleDelete(id){
+    //删除（逻辑删除）
+    handleDelete(row){
       this.$confirm('是否删除该条记录?','提示',{
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        request.delete("/task/del/"+id).then(res => {
+        row.chosed=0
+        this.delTask = row
+        request.post("/task/chosed",this.delTask).then(res => {
           if(res){
             this.$message.success("删除成功")
             this.load()
@@ -236,7 +245,33 @@ export default {
       }).catch(() => {
           this.$message.info("已取消删除")
       })
-    }
+    },
+
+
+    // handleAdd(){
+    //   this.dialogFormVisible = true
+    //   this.form = {}
+    // },
+    //删除操作(直接删除)
+    // handleDelete(id){
+    //   this.$confirm('是否删除该条记录?','提示',{
+    //     confirmButtonText: '确定',
+    //     cancelButtonText: '取消',
+    //     type: 'warning'
+    //   }).then(() => {
+    //     request.delete("/task/del/"+id).then(res => {
+    //       if(res){
+    //         this.$message.success("删除成功")
+    //         this.load()
+    //       }else{
+    //         this.$message.error("删除失败")
+    //         this.load()
+    //       }
+    //     })
+    //   }).catch(() => {
+    //       this.$message.info("已取消删除")
+    //   })
+    // },
   },
 };
 </script>
