@@ -10,7 +10,7 @@ import javax.annotation.Resource;
 @Service
 public class TaskService extends ServiceImpl<TaskMapper, Task> {
 
-    public boolean saveChosedTask(Task task){
+    public boolean savePublicTask(Task task){
         return save(task);
     }
 }

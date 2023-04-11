@@ -5,21 +5,15 @@
           <div style="margin: 10px">
             <el-input
               style="width: 200px; margin-right: 5px"
-              placeholder="请输入名称"
+              placeholder="请输入任务名"
               suffix-icon="el-icon-search"
-              v-model="username"
+              v-model="title"
             ></el-input>
             <el-input
               style="width: 200px; margin-right: 5px"
-              placeholder="请输入邮箱"
+              placeholder="请输入任务类型"
               suffix-icon="el-icon-message"
-              v-model="email"
-            ></el-input>
-            <el-input
-              style="width: 200px; margin-right: 5px"
-              placeholder="请输入地址"
-              suffix-icon="el-icon-place"
-              v-model="address"
+              v-model="taskType"
             ></el-input>
             <el-button type="primary" @click="load">搜索</el-button>
             <el-button type="warning" @click="reset">重置</el-button>
@@ -42,16 +36,14 @@
 
           <el-table :data="tableData" border="stripe" stripe="true" @selection-change="handleSelectionChange">
             <el-table-column type="selection" width="55"></el-table-column>
-            <el-table-column prop="id" label="ID" width="80"></el-table-column>
-            <el-table-column prop="username" label="用户名" width="140"></el-table-column>
-            <el-table-column prop="nickname" label="昵称" width="120"></el-table-column>
-            <el-table-column prop="email" label="邮箱"></el-table-column>
-            <el-table-column prop="phone" label="电话"></el-table-column>
-            <el-table-column prop="address" label="地址"></el-table-column>
+            <el-table-column prop="idTask" label="任务ID" width="80"></el-table-column>
+            <el-table-column prop="title" label="任务名" width="140"></el-table-column>
+            <el-table-column prop="taskType" label="任务类型" width="120"></el-table-column>
+            <el-table-column prop="prescription" label="任务描述"></el-table-column>
             <el-table-column label="操作">
               <template slot-scope="scope">
                 <el-button type="success" @click="handleEdit(scope.row)">编辑<i class="el-icon-edit"></i></el-button>
-                <el-button type="danger" @click="handleDelete(scope.row.id)">删除<i class="el-icon-remove-outline"></i></el-button>
+                <el-button type="danger" @click="handleDelete(scope.row.idTask)">删除<i class="el-icon-remove-outline"></i></el-button>
               </template>
             </el-table-column>
             <el-table-column label="评分">
@@ -77,7 +69,7 @@
             </el-pagination>
           </div>
 
-          <el-dialog title="用户信息" :visible.sync="dialogFormVisible" width="40%">
+          <!-- <el-dialog title="用户信息" :visible.sync="dialogFormVisible" width="40%">
             <el-form label-width="80px" size="small" label-position="left">
               <el-form-item label="用户名">
                 <el-input v-model="form.username" autocomplete="off"></el-input>
@@ -99,7 +91,7 @@
               <el-button @click="dialogFormVisible = false">取 消</el-button>
               <el-button type="primary" @click="save">确 定</el-button>
             </div>
-          </el-dialog>
+          </el-dialog> -->
         </el-main>
       </el-container>
   </div>
@@ -128,10 +120,9 @@ export default {
       tableData: [],              //表格数据
       total: 0,                   //数据总条数
       pageNum: 0,                 //当前页码 0表示第一页
-      pageSize: 2,                //每页展示条数
-      username: '',               //用在url的拼接，用于模糊查询
-      email: '',
-      address: '',
+      pageSize: 5,                //每页展示条数
+      title: '',               //用在url的拼接，用于模糊查询;以及搜索绑定
+      taskType: '',
       dialogFormVisible: false,   //提交、编辑表单的展示
       form:{},                    //表单内容存储
       multipleSelection: [],      //多选框选中的内容
@@ -149,13 +140,12 @@ export default {
       //   this.total = res.total
       // })
       //数据请求
-      request.get("/user/page",{
+      request.get("/task/page",{
           params:{
             pageNum: this.pageNum,
             pageSize: this.pageSize,
-            username: this.username,
-            email: this.email,
-            address: this.address
+            title: this.title,
+            taskType: this.taskType,
           }
         }).then(res => {
           console.log(res)
@@ -165,9 +155,8 @@ export default {
     },
     //搜索重置
     reset(){
-      this.username=''
-      this.email=''
-      this.address=''
+      this.title=''
+      this.taskType=''
       this.load()
     },
     //底部页码跳转
@@ -183,6 +172,7 @@ export default {
     },
     //表单的创建、提交
     save(){
+      console.log("form",this.form);
       request.post("/user",this.form).then(res => {
         if(res){
           this.$message.success("保存成功")
@@ -209,7 +199,7 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        request.delete("/user/"+id).then(res => {
+        request.delete("/task/del/"+id).then(res => {
           if(res){
             this.$message.success("删除成功")
             this.load()

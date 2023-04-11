@@ -1,9 +1,9 @@
 <template>
   <div style="height: 100%">
     <el-container style="height: 100%" direction="vertical">
-        <el-main style="margin: 10px">
-          <el-row :gutter="50" type="flex" justify="center">
-            <el-col :span="5" v-for="item in col_data" :key="item.idTask">
+        <el-main style="margin: 10px" >
+          <el-row :gutter="50" type="flex" justify="center" v-for="(row,index) in row_data" :key="index">
+            <el-col :span="6" v-for="item in row" :key="item.idTask">
               <div class="grid-content">
                 <img src="../assets/logo.png" class="img" />
                 <div style="font-size: 18px; color: black; width: 100%">{{item.title}}</div>
@@ -18,7 +18,7 @@
                   <p style="float: left;font-size: 14px;text-align: left;width: 50%;margin: 0;line-height: 22px;">{{item.prescription}}</p>
                 </div>
                 <div style=" width: 100%;height: 40px;margin-top: 30px;margin-bottom: 15px;">
-                  <el-button round size="medium" @click="addtowork">接取任务</el-button>
+                  <el-button @click="addtowork(item)" round size="medium" :disabled="isDisable(item.chosed)">接取任务</el-button>
                   <el-button @click="to_try(item.taskTest)" round size="medium" >立即体验</el-button>
                 </div>
               </div>
@@ -93,7 +93,7 @@
               </div>
             </el-col> -->
           </el-row>
-          <el-row :gutter="50" type="flex" justify="center">
+          <!-- <el-row :gutter="50" type="flex" justify="center">
             <el-col :span="5">
               <div class="grid-content bg-purple">
                 <img src="../assets/logo.png" class="img" />
@@ -114,7 +114,7 @@
                 <img src="../assets/logo.png" class="img" />
               </div>
             </el-col>
-          </el-row>
+          </el-row> -->
         </el-main>
     </el-container>
   </div>
@@ -175,10 +175,13 @@ export default {
   name: "HomeView",
   data() {
     return {
-      title: "无",
+      title: "无",            //展示内容
       type: "无",
       prescription: "无",
       col_data: {},
+      row_data: [],           //存放分割的数据，4个一组
+      chosed_task: {},        //保存选择的任务
+      buttonName: "已接取"    //按钮名
     };
   },
   created(){
@@ -188,11 +191,13 @@ export default {
     load(){
       request.get("/task/",{
         params:{
-
         }
       }).then(res => {
-        console.log(res)
         this.col_data = res
+        for(var i=0; i<res.length;i+=4){
+          this.row_data.push(res.slice(i,i+4));
+        }
+        //console.log("row_data:",this.row_data);
       })
     },
     to_try(val){
@@ -207,22 +212,32 @@ export default {
         this.$message.error("暂未开发")
       }
     },
-    addtowork(){
+    addtowork(item){
+      //console.log("item:",item)
       this.$confirm('是否选择该任务？','提示',{
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'info'
       }).then(() =>{
-          this.$message({
-            type: 'success',
-            message: '添加成功！'
-          });
+        item.chosed=1;
+        this.chosed_task = item
+        request.post("/task/chosed",this.chosed_task).then(res => {
+          if(res){
+            this.$message.success("接取成功")
+          }else{
+            this.$message.error("接取失败")
+          }
+        })
       }).catch(()=>{
         this.$message({
           type: 'info',
           message: '已取消添加'
         });
       });
+    },
+    isDisable(chosed){
+      if(chosed == 1) return true
+      if(chosed == 0) return false
     }
   },
 };

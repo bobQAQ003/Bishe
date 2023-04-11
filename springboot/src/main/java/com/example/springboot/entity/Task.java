@@ -7,10 +7,9 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 @Data
-@TableName(value = "tasks_show")
+@TableName(value = "tasks")
 public class Task {
-    @TableId(type = IdType.AUTO)
-    @TableField(value = "id_task")
+    @TableId(type = IdType.AUTO,value = "id_task")
     private Integer idTask;
     @TableField(value = "id_user")
     private Integer idUser;
@@ -22,4 +21,6 @@ public class Task {
     private String prescription;
     @TableField(value = "task_test")
     private String taskTest;
+    @TableField(value = "chosed")
+    private String chosed;
 }

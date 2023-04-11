@@ -26,6 +26,7 @@ public class UserController {
     @PostMapping
     public boolean save(@RequestBody User user) {
         return userService.saveUser(user);
+
     }
 
     //查询所有
