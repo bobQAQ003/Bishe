@@ -1,364 +1,189 @@
 <template>
-  <div>
+  <el-container class="global" direction="vertical">
+    <el-page-header @back="goBack" content="家电标注"></el-page-header>
+    
+    <el-main>
+      <el-row :gutter="20" type="flex" justify="center">
+        <el-col :span="2">
+          <ul class="toolbar">
+            <li>
+              <el-tooltip content="平移" effect="light" placement="right">
+                <el-button class="el-icon-rank"></el-button>
+              </el-tooltip>
+            </li>
+            <li>
+              <el-tooltip content="矩形" effect="light" placement="right">
+                <el-button class="el-icon-crop"></el-button>
+              </el-tooltip>
+            </li>
+            <li>
+              <el-tooltip content="多边形" effect="light" placement="right">
+                <el-button class="el-icon-more-outline"></el-button>
+              </el-tooltip>
+            </li>
+            <li>
+              <el-tooltip content="放大" effect="light" placement="right">
+                <el-button class="el-icon-zoom-in"></el-button>
+              </el-tooltip>
+            </li>
+            <li>
+              <el-tooltip content="缩小" effect="light" placement="right">
+                <el-button class="el-icon-zoom-out"></el-button>
+              </el-tooltip>
+            </li>
+            <li>
+              <el-tooltip content="保存JSON数据" effect="light" placement="right">
+                <el-button class="el-icon-folder"></el-button>
+              </el-tooltip>
+            </li>
+             <li>
+              <el-tooltip content="下载图片" effect="light" placement="right">
+                <el-button class="el-icon-download"></el-button>
+              </el-tooltip>
+            </li>
+            <li>
+              <el-tooltip content="撤回" effect="light" placement="right">
+                <el-button class="el-icon-back"></el-button>
+              </el-tooltip>
+            </li>
+          </ul>
+        </el-col>
 
-    <el-row :gutter="10">
-      <el-col :span="18">
-        <ui-marker
-          ref="aiPanel-editor"
-          :uniqueKey="uuid"
-          :ratio="16 / 9"
-          :imgUrl="currentInfo.currentBaseImage"
-          @vmarker:onImageLoad="onImageLoad"
-        ></ui-marker>
-      </el-col>
-      <el-col :span="6">
-        <div class="title">标签</div>
-        <div class="tags" v-for="(v, i) in tags" :key="i">
-          <el-tag size="small" @click="setTag(v)">
-            {{ v.tagName }}
-          </el-tag>
-          <i class="el-icon-delete" @click="delTag(i)"></i>
-        </div>
-        <el-row>
-          <el-button type="success" class="handleButton" @click="addTag">
-            添加标签
-          </el-button>
-        </el-row>
-        <el-button type="primary" class="handleButton" @click="submitForm">
-          提交标注
-        </el-button>
-      </el-col>
-    </el-row>
+        <el-col :span="16">
+          <div class="AILabel" id="map">
+            <div style="height:900px"></div>
+          </div>
+        </el-col>
 
-    <!-- 添加标签 dialog -->
-    <el-dialog
-      width="30%"
-      title="添加标签"
-      :visible.sync="innerVisible"
-      :before-close="beforeClose"
-    >
-      <el-form ref="innerForm" :model="innerForm" :rules="tep_rules">
-        <el-form-item label="标签名称：" prop="tagName">
-          <el-input v-model="innerForm.tagName" />
-        </el-form-item>
-        <el-form-item label="标签编码：" prop="tag">
-          <el-input v-model="innerForm.tag" />
-        </el-form-item>
-      </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="close">取 消</el-button>
-        <el-button type="primary" @click="createForm('innerForm')">
-          确 定
-        </el-button>
-      </div>
-    </el-dialog>
-  </div>
+        <el-col :span="6">
+          <div style="height: 60px; text-align: center">
+            <el-button-group>
+              <el-button size="small" type="primary" icon="el-icon-arrow-left">上一条</el-button>
+              <el-button size="small" type="primary" >下一条<i class="el-icon-arrow-right el-icon--right"></i></el-button>
+            </el-button-group>
+          </div>
+          <div>
+            <el-form :model="formLabelAlign" :rules="rules" label-width="100px" label-position="left">
+                <el-form-item label="标注文字">
+                  <el-input v-model="formLabelAlign.input" placeholder="Please input" clearable  />
+                </el-form-item>
+                <el-form-item  label="绘制线">
+                  <el-color-picker v-model="formLabelAlign.bordercolor" show-alpha />
+                </el-form-item>
+                <el-form-item label="文字字体颜色">
+                  <el-color-picker v-model="formLabelAlign.fontColor" show-alpha />
+                </el-form-item>
+                <el-form-item label="文字背景颜色">
+                  <el-color-picker v-model="formLabelAlign.fontbgColor" show-alpha />
+                </el-form-item>
+                <el-form-item label="文字边框颜色">
+                  <el-color-picker v-model="formLabelAlign.fontborderColor" show-alpha/>
+                </el-form-item>
+                <el-form-item style="">
+                  <el-button type="primary">提交</el-button>
+                  <el-button>重置</el-button>
+                </el-form-item>
+            </el-form>
+          </div>
+        </el-col>
+      </el-row>
+
+    </el-main>
+
+  </el-container>
 </template>
+
 <script>
-// import { AIMarker } from 'Vue-Picture-BD-Marker'
-import { AIMarker } from "vue-picture-bd-marker";
-export default {
-  name: "stagePicPage",
-  components: { "ui-marker": AIMarker },
-  data() {
-    return {
-      formInline: {
-        region: "",
-        radio: "全部",
-      },
-      dataList: [
-        { name: "安全帽", code: 1 },
-        { name: "火焰", code: 2 },
-      ],
+import AILabel from "ailabel";
 
-      uuid: "0da9130",
-      // 当前图片的信息，包含图片原本的高矮胖瘦尺寸
-      currentInfo: {
-        currentBaseImage:
-          "https://seopic.699pic.com/photo/50041/3365.jpg_wh1200.jpg",
-        rawW: 0,
-        rawH: 0,
-        currentW: 0,
-        currentH: 0,
-        checked: false, // false表示当前图片还没有标记过
-        data: [], // 表示图片矩形标记信息
-      },
-
-      // *****************************
-      pics: [
+export default{
+  name: "AILabel",
+  data(){
+    return{
+      gMap: null,
+      imgList:[
         {
-          cropImage:
-            "https://seopic.699pic.com/photo/50041/3365.jpg_wh1200.jpg",
+          id: 1,
+          src: require("@/assets/images/bg.jpg"),
+          width: 1920,
+          height: 1080,
+          zoom: 5000,
         },
         {
-          cropImage:
-            "https://seopic.699pic.com/photo/50041/3365.jpg_wh1200.jpg",
-        },
-        {
-          cropImage:
-            "https://seopic.699pic.com/photo/50098/1015.jpg_wh1200.jpg",
-        },
-        {
-          cropImage:
-            "https://seopic.699pic.com/photo/50098/1015.jpg_wh1200.jpg",
-        },
-        {
-          cropImage:
-            "https://seopic.699pic.com/photo/50050/5027.jpg_wh1200.jpg",
-        },
-        {
-          cropImage:
-            "https://seopic.699pic.com/photo/50140/6207.jpg_wh1200.jpg",
+          id: 1,
+          src: require("@/assets/images/bg.jpg"),
+          width: 1920,
+          height: 1080,
+          zoom: 5000,
         },
       ],
-      active: 0, // 当前图片序号
-      picTotal: 10, // 照片总数
-
-      // *********************************************
-      tags: [
-        {
-          tagName: "小蜜蜂",
-          tag: "0x0001",
-        },
-        {
-          tagName: "汽车",
-          tag: "0x0002",
-        },
-      ],
-      allInfo: [], // 图片的矩形标记信息集合
-      imageInfo: [], // 存储图片原始信息
-
-      innerVisible: false,
-      innerForm: {
-        tagName: "",
-        tag: "",
+      formLabelAlign: {
+        input: "author",
+        bordercolor: "#00f",
+        fontColor: "#0f0",
+        fontbgColor: "#F4A460",
+        fontborderColor: "#D2691E",
       },
-
-      tep_rules: {
-        tagName: [{ required: true, message: "请输入", trigger: "blur" }],
-        tag: [{ required: true, message: "请输入", trigger: "blur" }],
-      },
-    };
+    }
   },
-  mounted() {
-     this.onImageLoad()
-  },
-  methods: {
-    /**记录图片当前的大小和原始大小 data={rawW,rawH,currentW,currentH} */
-    onImageLoad(data) {
-      console.log(data);
-      this.imageInfo = data;
+  methods:{
+
+    // 初始化
+    initMap() {
+      this.gMap = new AILabel.Map('map',{
+        center: {x: 0, y: 0},   //初始中心点坐标
+        zoom: 800,              //初始缩放级别
+        mode: 'PAN',
+        zoomWhenDrawing: true,          //绘制时可滑轮缩放
+        panWhenDrawing: false,          //绘制时可到边界外自动平移
+        refreshDelayWhenZooming: true,  // 缩放时是否允许刷新延时，性能更优
+      })
     },
 
-    setTag(v) {
-      this.$refs["aiPanel-editor"].getMarker().setTag(v);
-    },
-    addTag() {
-      this.innerVisible = true;
-      this.innerForm.tagName = "";
-      this.innerForm.tag = "";
-    },
-    delTag(index) {
-      this.tags.splice(index, 1);
-    },
-    close() {
-      this.innerVisible = false;
-      this.$refs["innerForm"].resetFields();
-    },
-    beforeClose(done) {
-      this.$refs["innerForm"].resetFields();
-      done();
-    },
-    createForm(formName) {
-      this.$refs[formName].validate((valid) => {
-        if (valid) {
-          for (let index in this.tags) {
-            let item = this.tags[index];
-            if (
-              item.tagName === this.innerForm.tagName ||
-              item.tag === this.innerForm.tag
-            ) {
-              this.$message.warning("标签名或标签值已存在，请重新输入");
-              return;
-            }
-          }
-          this.tags.push({
-            tagName: this.innerForm.tagName,
-            tag: this.innerForm.tag,
-          });
-          this.innerVisible = false;
-        }
-      });
-    },
-    /**
-     * 完成标记，提交标记集合
-     */
-    submitForm() {
-      let data = this.$refs["aiPanel-editor"].getMarker().getData();
+    //时间监听
+    eventMap(){
 
-      this.allInfo = data;
-      console.log(this.allInfo);
+    }
+  }
+}
 
-      let size = {
-        width: this.imageInfo.rawW,
-        height: this.imageInfo.rawH,
-      };
-      let xmin =
-        (parseInt(
-          this.allInfo[0].position.x.substring(
-            0,
-            this.allInfo[0].position.x.length - 1
-          )
-        ) *
-          size.width) /
-        100;
-      console.log(xmin, "左上");
-      let ymin =
-        (parseInt(
-          this.allInfo[0].position.y.substring(
-            0,
-            this.allInfo[0].position.y.length - 1
-          )
-        ) *
-          size.height) /
-        100;
-      console.log(ymin, "右手上");
-      let xmax =
-        (parseInt(
-          this.allInfo[0].position.x1.substring(
-            0,
-            this.allInfo[0].position.x1.length - 1
-          )
-        ) *
-          size.width) /
-        100;
-      console.log(xmax, "右上");
-      let ymax =
-        (parseInt(
-          this.allInfo[0].position.y1.substring(
-            0,
-            this.allInfo[0].position.y1.length - 1
-          )
-        ) *
-          size.height) /
-        100;
-      console.log(ymax, "左上");
-
-      console.log(
-        (xmax - xmin).toFixed(2),
-        (ymax - ymin).toFixed(2),
-        "计算矩形宽高"
-      );
-    },
-
-    // 点击左右按钮显示更多
-    showMore(v) {
-      let el = this.$refs.picContainer;
-      let percent = (this.active / this.pics.length) * 100;
-      if (v == "up") {
-        this.active++;
-        if (this.active >= this.picTotal - 3) {
-          // 最后4张图
-          this.active = this.pics.length - 3;
-          return;
-        }
-        if (
-          this.pics.length - 3 == this.active &&
-          this.pics.length < this.picTotal
-        ) {
-          this.photoPageIndex++;
-          this.getPhotos();
-          return;
-        }
-      } else {
-        this.active--;
-        if (this.active < 0) this.active = 0;
-      }
-      el.style.transform =
-        "translateX(-" + (this.active / this.pics.length) * 100 + "%)";
-    },
-
-    getPhotos() {
-      return this.$nextTick(() => {
-        let el = this.$refs.picContainer;
-        if (el) {
-          el.style.width = el.scrollWidth + "px";
-
-          el.style.transform =
-            "translateX(-" + (this.active / this.pics.length) * 100 + "%)";
-        }
-      });
-    },
-    /**得到当前点击图片*/
-    activePic(v) {
-      this.currentInfo.currentBaseImage = v;
-    },
-
-    handleChange(label) {
-      console.log(label);
-    },
-  },
-};
 </script>
 
 <style scoped>
-.pics {
+.global{
   width: 100%;
-  overflow: hidden;
+  height: 100%;
+}
+.AILabel {
+  width: 100%;
+  height: 100%;
+  background-color: rgb(26, 26, 26);
+  overflow-x: hidden;
+}
+.toolbar {
+    width: 50px;
+    /* background-color: rgba(43, 43, 43, 1); */
+    border-radius: 10px;
+    top: 50%;
+    left: 20px;
+    z-index: 999;
+}
+.el-page-header {
+  padding-left: 20px;
+  line-height: 50px;
+  width: 100%;
+  border-bottom: 2px solid #e6e6e6;
+}
+.el-row {
   margin-bottom: 20px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+}
+.el-col {
+  border-radius: 4px;
+  border: 2px solid #e6e6e6;
+}
+.el-button-group{
+  margin-top: 15px;
+  margin-bottom: 30px;
 }
 
-.pic-container {
-  width: calc(100% - 30px);
-  height: 114px;
-  margin: 0 auto;
-  overflow: hidden;
-}
-.pic-box {
-  height: 100%;
-  min-width: calc(100% - 30px);
-  transition: all 0.5s linear;
-  display: flex;
-  flex-wrap: nowrap;
-}
-.pic {
-  float: left;
-  border: 1px solid #ccc;
-  box-sizing: border-box;
-  margin-right: 10px;
-  width: 185px;
-  height: 114px;
-}
-.info {
-  width: 183px;
-  height: 100%;
-  background-size: 100%;
-  background-repeat: no-repeat;
-  background-position: center;
-  position: relative;
-}
-&:hover {
-  border: 1px solid skyblue;
-}
-.title {
-  text-align: center;
-  font-weight: bold;
-}
-.handleButton {
-  width: 100%;
-  margin-bottom: 10px;
-}
-.tags {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 0;
-}
-.el-icon-delete {
-  cursor: pointer;
-}
 </style>
-
