@@ -49,6 +49,7 @@ public class TaskController {
                                 @RequestParam (defaultValue = "")String taskType) {
         IPage<Task> page = new Page<>(pageNum, pageSize);
         QueryWrapper<Task> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("chosed",1);
         queryWrapper.like(Strings.isNotEmpty(title),"title",title);         //模糊查询,防止为null值但是条件匹配的数据找不到
         queryWrapper.like(Strings.isNotEmpty(taskType),"task_type",taskType);
         queryWrapper.orderByDesc("create_time");

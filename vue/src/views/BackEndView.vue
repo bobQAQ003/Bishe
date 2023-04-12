@@ -150,18 +150,9 @@ export default {
           }
         }).then(res => {
           //console.log("records",res.records)
-          //只展示已选的任务
-          let tempData = [],num=0
-          for(let item of res.records){
-            console.log("item:",item);
-            if(item.chosed == 1){
-              tempData.push(item)
-              num++
-            }
-          }
-          //console.log("tableData:",this.tableData);
-          this.tableData = tempData
-          this.total = num
+          //只展示已选的任务;
+          this.tableData = res.records
+          this.total = res.total
         })
     },
     //搜索重置
