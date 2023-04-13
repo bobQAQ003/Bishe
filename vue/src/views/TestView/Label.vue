@@ -371,7 +371,7 @@ export default {
       this.gMap.addLayer(this.gFirstTextLayer);
       this.gMap.addLayer(this.gFirstFeatureLayer);
       // 回显
-      this.EchoData();
+      //this.EchoData();
     },
  
     /**

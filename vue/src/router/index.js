@@ -38,7 +38,12 @@ const routes = [
   {
     path: '/ele',
     name: 'ele',
-    component: () => import('../views/Ele-ApplianceWork.vue')
+    component: () => import('../views/TestView/Ele-ApplianceWork.vue')
+  },
+  {
+    path: '/ele-label',
+    name: 'ele-label',
+    component: () => import('@/views/EleLabel.vue')
   },
   {
     path: '/test',

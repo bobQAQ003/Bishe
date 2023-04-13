@@ -207,7 +207,7 @@ export default {
         this.$router.push('/food')
         this.$message.error("暂未开发")
       }else if(val == 'ele'){
-        this.$router.push('/ele')
+        this.$router.push('/ele-label')
       }else if(val == 'label'){
         this.$router.push('/label')
       }else{
