@@ -288,14 +288,14 @@ export default {
       imgList: [
         {
           id: 1,
-          src: require("@/assets/images/bg.jpg"),
+          src: require("@/assets/images/bg.png"),
           width: 1920,
           height: 1080,
           zoom: 5000,
         },
         {
           id: 2,
-          src: require("@/assets/images/bg.jpg"),
+          src: require("@/assets/images/bg.png"),
           width: 1920,
           height: 1080,
           zoom: 4500,
@@ -520,7 +520,7 @@ export default {
               background: true,
               globalAlpha: 1,
               fontColor: this.formLabelAlign.fontColor,
-            }
+            }//style
           );
           this.gFirstTextLayer.addText(gFirstText);
         } else if (type === "POLYGON") {
@@ -567,6 +567,7 @@ export default {
         gMap.setActiveFeature(feature);
         const markerId = feature.props.deleteMarkerId;
         const textId = feature.props.textId;
+        
         const mappedMarker = gMap.markerLayer.getMarkerById(markerId);
         if (feature.type === "RECT") {
           if (mappedMarker) {

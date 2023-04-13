@@ -18,7 +18,6 @@ const routes = [
       {path: '/index/home',component: () => import('../views/HomeView.vue')},
       {path: '/index/user',component: () => import('../views/UserView.vue')},
       {path: '/index/backend',component: () => import('../views/BackEndView.vue')},
-      {path: '/index/label',component: () => import('@/views/Label.vue')},
     ]
   },
   {
@@ -44,12 +43,12 @@ const routes = [
   {
     path: '/test',
     name: 'test',
-    component: () => import('../views/Test.vue')
+    component: () => import('@/views/TestView/Test.vue')
   },
   {
     path: '/label',
     name: 'label',
-    component: () => import('@/views/Label.vue')
+    component: () => import('@/views/TestView/Label.vue')
   }
 ]
 
