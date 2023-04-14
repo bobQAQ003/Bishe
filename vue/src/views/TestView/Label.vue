@@ -775,6 +775,7 @@ export default {
       a.href = url;
       a.download = filename;
       a.click();
+      console.log(url);
       window.URL.revokeObjectURL(url);
       this.$message.success("下载成功");
     },
@@ -790,16 +791,7 @@ export default {
       let newallFeatures = [];
       alllText.forEach(({ props, type, style, textInfo, id }) => {
         newalllText.push(
-          Object.assign(
-            {},
-            {
-              props,
-              type,
-              style,
-              textInfo,
-              id,
-            }
-          )
+          Object.assign({}, {props, type, style, textInfo, id,})
         );
       });
       allFeatures.forEach(({ props, type, style, shape, id }) => {

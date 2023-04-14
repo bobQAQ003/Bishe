@@ -96,6 +96,7 @@
 
 <script>
 import AILabel from "ailabel";
+import { toRaw } from 'vue';
 
 export default{
   name: "AILabel",
@@ -107,6 +108,7 @@ export default{
       gFirstTextLayer: null,    //text文本对象
       drawingStyle: {},         //样式
       allFeatures: [],          //保存数据
+      res: [],                  //传给后台
       oldfeature: null,         // 记录点击时的位置，用来判断是移动出界的话回显刚刚的操作
       imglistInedx: 0,
       drawerFlag: false,
@@ -114,13 +116,13 @@ export default{
       imgList:[
         {
           id: 1,
-          src: require("@/assets/images/bg3.jpg"),
+          src: require("../assets/images/bg.jpg"),
           width: 1920,
           height: 1080,
           zoom: 2500,
         },
         {
-          id: 1,
+          id: 2,
           src: require("../assets/images/bg2.jpg"),
           width: 1920,
           height: 1080,
@@ -204,8 +206,8 @@ export default{
         //判断是否超出边界
         let { width, height } = this.gFirstImageLayer.imageInfo;
         //ID规则
-        const relatedTextId = `label-text-id-${+new Date()}`;
-        const relatedDeleteMarkerId = `label-marker-id-${+new Date()}`;
+        const relatedTextId = `label_text_id-${+new Date()}`;
+        const relatedDeleteMarkerId = `label_marker_id-${+new Date()}`;
         if(type === 'RECT'){
           if(
               data.x < 0 || 
@@ -218,7 +220,7 @@ export default{
             }
             //添加feature
             const rectFeature = new AILabel.Feature.Rect(
-              `${+new Date()}`, // id
+              `rect_feature_id_${+new Date()}`, // id
               data, // shape
               {name: "RECT",textId: relatedTextId,deleteMarkerId: relatedDeleteMarkerId,},
               this.drawingStyle
@@ -275,8 +277,8 @@ export default{
                 x: -35,
                 y: -5,
               },
-              width: 30,
-              height: 30,
+              width: 5,
+              height: 5,
             }, // markerInfo
             { name: "delIcon" } // props
           );
@@ -403,7 +405,27 @@ export default{
      * @method saveData 保存数据
      */
     saveData() {
-      this.$message.info("暂未设计");
+      this.$message.info("正在测试");
+      const allFeatures = this.gFirstFeatureLayer.getAllFeatures();
+      const allText = this.gFirstTextLayer.getAllTexts();
+      console.log("allFeatures:",allFeatures);
+      console.log("allText:",allText);
+      let newallFeatures = [];
+      let newallText = [];
+      allFeatures.forEach(({ id, props, shape, type}) => {
+        newallFeatures.push(
+          Object.assign({}, { id, props, shape, type})
+        );
+      });
+      allText.forEach(({ id, textInfo, type}) => {
+        newallText.push(
+          Object.assign({}, { id, textInfo, type})
+        );
+      });
+      this.res[this.imgList[this.imglistInedx].id-1] = {
+          newallText,
+          newallFeatures,
+      };
     },
 
     /**
@@ -414,13 +436,19 @@ export default{
         { x: 0, y: 0, width: 1920, height: 1080 },
         { type: "blob", format: "image/png" }
       );
+      const base64 = await this.gMap.exportLayersToImage(
+        { x: 0, y: 0, width: 1920, height: 1080 },
+        { type: "base64", format: "image/png" }
+      );
+      //console.log(JSON.parse(blob));
       const a = document.createElement("a");
       const url = window.URL.createObjectURL(blob);
       const filename = "test";
+      console.log(url);
       a.href = url;
       a.download = filename;
       a.click();
-      window.URL.revokeObjectURL(url);
+      //window.URL.revokeObjectURL(url);
       this.$message.success("下载成功");
     },
 
@@ -430,7 +458,7 @@ export default{
     Revoke() {
       this.allFeatures = this.gFirstFeatureLayer.getAllFeatures();
       if (this.allFeatures.length) {
-        this.gFirstTextLayer.removeTextById(
+          this.gFirstTextLayer.removeTextById(
           this.allFeatures[this.allFeatures.length - 1].props.textId
         );
         this.allFeatures.pop();
