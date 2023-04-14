@@ -59,8 +59,9 @@
         <el-col>
           <div style="height: 60px; text-align: center">
             <el-button-group>
-              <el-button size="small" type="primary" icon="el-icon-arrow-left">上一条</el-button>
-              <el-button size="small" type="primary" >下一条<i class="el-icon-arrow-right el-icon--right"></i></el-button>
+              <el-button @click="handlePage('prev')" :disabled="btnFlag" size="small" type="primary" icon="el-icon-arrow-left">上一条</el-button>
+              <el-button disabled size="medium" type="text"> {{this.imglistInedx+1}} / {{imgList.length}} </el-button>
+              <el-button @click="handlePage('next')" size="small" type="primary" >下一条<i class="el-icon-arrow-right el-icon--right"></i></el-button>
             </el-button-group>
           </div>
           <div>
@@ -109,17 +110,18 @@ export default{
       oldfeature: null,         // 记录点击时的位置，用来判断是移动出界的话回显刚刚的操作
       imglistInedx: 0,
       drawerFlag: false,
+      btnFlag: false,
       imgList:[
         {
           id: 1,
-          src: require("@/assets/images/bg.png"),
+          src: require("@/assets/images/bg3.jpg"),
           width: 1920,
           height: 1080,
           zoom: 2500,
         },
         {
           id: 1,
-          src: require("@/assets/images/bg.png"),
+          src: require("../assets/images/bg2.jpg"),
           width: 1920,
           height: 1080,
           zoom: 2500,
@@ -147,6 +149,21 @@ export default{
       }).then(() => {
         window.history.back();
       });
+    },
+    handlePage(val){
+      if(val == 'prev'){
+        if(this.imgList.length != 0){
+          this.imglistInedx -= 1;
+          if(this.imglistInedx == -1){this.btnFlag=true; this.imglistInedx=0}
+          this.switchImage(this.imgList[this.imglistInedx]);
+        }
+      }else if('next'){
+        if(this.imglistInedx != this.imgList.length - 1){
+          this.imglistInedx += 1;
+          this.btnFlag=false
+          this.switchImage(this.imgList[this.imglistInedx]);
+        }       
+      }
     },
     // 初始化
     initMap() {
@@ -468,6 +485,7 @@ export default{
   margin-top: 15px;
   margin-bottom: 30px;
 }
+
 .el-form-item{
   margin-left: 20px;
 }

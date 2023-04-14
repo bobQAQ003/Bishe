@@ -288,14 +288,14 @@ export default {
       imgList: [
         {
           id: 1,
-          src: require("@/assets/images/bg.png"),
+          src: require("@/assets/images/bg.jpg"),
           width: 1920,
           height: 1080,
           zoom: 5000,
         },
         {
           id: 2,
-          src: require("@/assets/images/bg.png"),
+          src: require("@/assets/images/bg2.jpg"),
           width: 1920,
           height: 1080,
           zoom: 4500,
