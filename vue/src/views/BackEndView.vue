@@ -112,6 +112,7 @@
 
 <script>
 import request from '@/utils/request';
+import axios from 'axios';
 
 export default {
   name: "backendView",
@@ -175,7 +176,7 @@ export default {
     //表单的创建、提交
     save(){
       console.log("form",this.form);
-      request.post("/user",this.form).then(res => {
+      axios.post("/user",this.form,).then(res => {
         if(res){
           this.$message.success("保存成功")
           this.load()

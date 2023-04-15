@@ -7,6 +7,12 @@ spring:
    url: jdbc:mysql://39.104.209.104:3306/bishe?serverTimezone=GMT%2b8
    username: bishe
    password: Szx123
+
+  servlet:
+   multipart:
+     max-file-size: 10MB
+     max-request-size: 100MB
+
 mybatis-plus:
   configuration:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl

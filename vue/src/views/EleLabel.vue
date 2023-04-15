@@ -96,7 +96,8 @@
 
 <script>
 import AILabel from "ailabel";
-import { toRaw } from 'vue';
+import axios from 'axios';
+import request from '@/utils/request';
 
 export default{
   name: "AILabel",
@@ -108,7 +109,8 @@ export default{
       gFirstTextLayer: null,    //text文本对象
       drawingStyle: {},         //样式
       allFeatures: [],          //保存数据
-      res: [],                  //传给后台
+      res: [],                  //传给后台标注信息
+      uploadImg: null,          //上传的图片
       oldfeature: null,         // 记录点击时的位置，用来判断是移动出界的话回显刚刚的操作
       imglistInedx: 0,
       drawerFlag: false,
@@ -426,6 +428,7 @@ export default{
           newallText,
           newallFeatures,
       };
+      this.post2Back()
     },
 
     /**
@@ -436,20 +439,27 @@ export default{
         { x: 0, y: 0, width: 1920, height: 1080 },
         { type: "blob", format: "image/png" }
       );
-      const base64 = await this.gMap.exportLayersToImage(
-        { x: 0, y: 0, width: 1920, height: 1080 },
-        { type: "base64", format: "image/png" }
-      );
-      //console.log(JSON.parse(blob));
+      this.uploadImg = blob
       const a = document.createElement("a");
       const url = window.URL.createObjectURL(blob);
       const filename = "test";
-      console.log(url);
-      a.href = url;
-      a.download = filename;
-      a.click();
-      //window.URL.revokeObjectURL(url);
-      this.$message.success("下载成功");
+      // a.href = url;
+      // a.download = filename;
+      // a.click();
+      // window.URL.revokeObjectURL(url);
+      // this.$message.success("下载成功");
+    },
+
+    post2Back(){
+      var formData = new FormData();
+      formData.append("multipartFile",this.uploadImg)
+      request.post("/labeling",formData).then(res => {
+        if(res){
+          this.$message.success("传输成功")
+        }else{
+          this.$message.error("传输失败")
+        }
+      });
     },
 
     /**
@@ -465,7 +475,6 @@ export default{
         this.gMap.refresh(); // 刷新map
       }
     },
-
   },
 }
 

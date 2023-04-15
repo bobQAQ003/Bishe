@@ -31,6 +31,7 @@ public class TaskController {
     @GetMapping("/")
     public List<Task> getAll(){
         return taskService.list();
+        
     }
 
     //更新已选中
