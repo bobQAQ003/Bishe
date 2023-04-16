@@ -16,7 +16,7 @@ public class LabelPicsController {
     private LabelPicsService labelPicsService;
 
     @PostMapping
-    public boolean save(@RequestParam MultipartFile multipartFile) throws SQLException, IOException {
+    public boolean save(@RequestParam MultipartFile multipartFile){
         return labelPicsService.saveLabelingPics(multipartFile);
     }
 }
