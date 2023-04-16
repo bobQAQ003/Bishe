@@ -96,7 +96,6 @@
 
 <script>
 import AILabel from "ailabel";
-import axios from 'axios';
 import request from '@/utils/request';
 
 export default{
@@ -109,23 +108,31 @@ export default{
       gFirstTextLayer: null,    //text文本对象
       drawingStyle: {},         //样式
       allFeatures: [],          //保存数据
-      res: [],                  //传给后台标注信息
-      uploadImg: null,          //上传的图片
+      result: [],                  //传给后台标注信息,包括图片url、图片尺寸、标注文字等
+      imgBlob: null,            //需要上传的图片blob对象
+      imgUrl: "",               //后端返回的url
       oldfeature: null,         // 记录点击时的位置，用来判断是移动出界的话回显刚刚的操作
       imglistInedx: 0,
       drawerFlag: false,
       btnFlag: false,
       imgList:[
         {
-          id: 1,
+          id: 0,
           src: require("../assets/images/bg.jpg"),
           width: 1920,
           height: 1080,
           zoom: 2500,
         },
         {
-          id: 2,
+          id: 1,
           src: require("../assets/images/bg2.jpg"),
+          width: 1920,
+          height: 1080,
+          zoom: 2500,
+        },
+        {
+          id: 2,
+          src: require("../assets/images/bg3.jpg"),
           width: 1920,
           height: 1080,
           zoom: 2500,
@@ -406,14 +413,14 @@ export default{
     /**
      * @method saveData 保存数据
      */
-    saveData() {
-      this.$message.info("正在测试");
+    getFeatures() {
       const allFeatures = this.gFirstFeatureLayer.getAllFeatures();
       const allText = this.gFirstTextLayer.getAllTexts();
       console.log("allFeatures:",allFeatures);
       console.log("allText:",allText);
       let newallFeatures = [];
       let newallText = [];
+      let imgUrl = this.imgUrl
       allFeatures.forEach(({ id, props, shape, type}) => {
         newallFeatures.push(
           Object.assign({}, { id, props, shape, type})
@@ -424,11 +431,13 @@ export default{
           Object.assign({}, { id, textInfo, type})
         );
       });
-      this.res[this.imgList[this.imglistInedx].id-1] = {
+      this.result[this.imgList[this.imglistInedx].id] = {
           newallText,
           newallFeatures,
+          imgUrl
       };
-      this.post2Back()
+
+      console.log(this.result);
     },
 
     /**
@@ -439,7 +448,7 @@ export default{
         { x: 0, y: 0, width: 1920, height: 1080 },
         { type: "blob", format: "image/png" }
       );
-      this.uploadImg = blob
+      //this.uploadImg = blob
       const a = document.createElement("a");
       const url = window.URL.createObjectURL(blob);
       const filename = "test";
@@ -447,19 +456,34 @@ export default{
       // a.download = filename;
       // a.click();
       // window.URL.revokeObjectURL(url);
-      // this.$message.success("下载成功");
+      this.$message.success("暂未启用");
     },
 
-    post2Back(){
+    async saveData(){
+      const blob = await this.gMap.exportLayersToImage(
+        { x: 0, y: 0, width: 1920, height: 1080 },
+        { type: "blob", format: "image/png" }
+      );
       var formData = new FormData();
-      formData.append("multipartFile",this.uploadImg)
-      request.post("/labeling",formData).then(res => {
-        if(res){
+      formData.append("multipartFile",blob)
+      request.post("/labeling",formData).then(response => {
+          this.imgUrl=response.imgUrl
+          this.getFeatures()
           this.$message.success("传输成功")
-        }else{
-          this.$message.error("传输失败")
-        }
-      });
+      }).catch(()=>{
+        this.$message.success("传输失败")
+      })
+
+      // try{
+      //   const firstResponse = await axios.post('/labeling', formData);
+      //   this.imgUrl = firstResponse.imgUrl; // 获得第一次POST请求的数据
+      //   this.getFeatures()
+
+      //   const secondResponse = await axios.post('/api/second', this.res); // 发送第二次POST请求
+      //   const secondResponseData = secondResponse.data; // 获得第二次POST请求的数据
+      // }catch(error){
+      //   this.$message.success("传输失败")
+      // }
     },
 
     /**

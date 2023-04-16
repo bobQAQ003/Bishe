@@ -1,5 +1,6 @@
 package com.example.springboot.controller;
 
+import com.alibaba.fastjson.JSONObject;
 import com.example.springboot.service.LabelPicsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -16,7 +17,7 @@ public class LabelPicsController {
     private LabelPicsService labelPicsService;
 
     @PostMapping
-    public boolean save(@RequestParam MultipartFile multipartFile){
-        return labelPicsService.saveLabelingPics(multipartFile);
+    public JSONObject getImgUrl(@RequestParam MultipartFile multipartFile){
+        return labelPicsService.getImgUrl(multipartFile);
     }
 }
