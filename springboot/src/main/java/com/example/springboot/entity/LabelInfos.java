@@ -1,0 +1,33 @@
+package com.example.springboot.entity;
+
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+
+@Data
+@TableName(value = "label_infos")
+public class LabelInfos {
+
+    @TableId(value = "id")
+    private String id;
+
+    @TableField(value = "id_img")
+    private Integer idImg;
+
+    @TableField(value = "text")
+    private String text;
+
+    @TableField(value = "x")
+    private Double x;
+
+    @TableField(value = "y")
+    private Double y;
+
+    @TableField(value = "width")
+    private Double width;
+
+    @TableField(value = "height")
+    private Double height;
+
+}

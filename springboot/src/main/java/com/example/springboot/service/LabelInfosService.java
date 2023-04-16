@@ -3,25 +3,25 @@ package com.example.springboot.service;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.springboot.config.UploadConfig;
-import com.example.springboot.entity.LabelPics;
-import com.example.springboot.entity.Task;
-import com.example.springboot.mapper.LabelPicsMapper;
-import com.fasterxml.jackson.databind.util.JSONPObject;
+import com.example.springboot.entity.LabelInfos;
+import com.example.springboot.mapper.LabelInfosMapper;
 import com.sun.jersey.api.client.Client;
-import com.sun.jersey.api.client.ClientResponse;
 import com.sun.jersey.api.client.WebResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 
 
 @Service
-public class LabelPicsService extends ServiceImpl<LabelPicsMapper, LabelPics> {
+public class LabelInfosService extends ServiceImpl<LabelInfosMapper, LabelInfos> {
+    /**
+     * @description 上传图片并获得url
+     * @param multipartFile
+     * @return 图片url的json对象
+     */
     public JSONObject getImgUrl(MultipartFile multipartFile) {
         // 将byte数组转换为Blob对象
         String uploadPath = UploadConfig.uploadPath;
