@@ -30,7 +30,7 @@
                 <el-button class="el-icon-zoom-out"></el-button>
               </el-tooltip>
             </li>
-            <li @click="saveLabelInfos">
+            <li @click="saveLabelInfos" v-loading.fullscreen.lock="fullscreenLoading" element-loading-text="保存中">
               <el-tooltip content="保存标注信息" effect="light" placement="right">
                 <el-button class="el-icon-folder"></el-button>
               </el-tooltip>
@@ -41,7 +41,7 @@
               </el-tooltip>
             </li>
             <li @click="Revoke">
-              <el-tooltip content="撤回" effect="light" placement="right">
+              <el-tooltip content="撤回标注操作" effect="light" placement="right">
                 <el-button class="el-icon-back"></el-button>
               </el-tooltip>
             </li>
@@ -81,10 +81,6 @@
                 <el-form-item label="文字边框颜色：">
                   <el-color-picker v-model="formLabelAlign.fontborderColor" show-alpha/>
                 </el-form-item>
-                <el-form-item style="">
-                  <el-button type="primary">提交</el-button>
-                  <el-button>重置</el-button>
-                </el-form-item>
             </el-form>
           </div>
         </el-col>
@@ -97,7 +93,6 @@
 <script>
 import AILabel from "ailabel";
 import request from '@/utils/request';
-import { index } from 'vue-picture-bd-marker';
 
 export default{
   name: "AILabel",
@@ -109,12 +104,13 @@ export default{
       gFirstTextLayer: null,    //text文本对象
       drawingStyle: {},         //样式
       allFeatures: [],          //保存数据
-      labelInfos: [],           //传给后台标注信息、图片尺寸、标注文字等
+      labelInfos: [],           //传给后台标注信息,包括标注框尺寸、标注文字等
+      lanelPics: {},            //保存的标注图片,包括id、宽高、标注信息条数、图片url
       imgUrl: "",               //后端返回的url
       oldfeature: null,         // 记录点击时的位置，用来判断是移动出界的话回显刚刚的操作
       imglistInedx: 0,
-      drawerFlag: false,
       btnFlag: false,
+      fullscreenLoading: false,
       imgList:[
         {
           id: 0,
@@ -419,7 +415,7 @@ export default{
       allFeatures.forEach( (feature,index) =>{
         let obj = allText[index]
         let data = {
-          id: feature.id,
+          idInfo: feature.id,
           idImg: this.imglistInedx,
           text: obj.textInfo.text,
           x: feature.shape.x,
@@ -486,30 +482,59 @@ export default{
      * @method  保存标注信息
      */
     saveLabelInfos(){
+      this.fullscreenLoading = true
       const allFeatures = this.gFirstFeatureLayer.getAllFeatures();
       const allText = this.gFirstTextLayer.getAllTexts();
       this.extractData(allFeatures,allText)
-      request.post("/labeling/saveInfos",this.labelInfos).then(response =>{
-        if(response)this.$message.success("保存成功")
-        else this.$message.success("保存失败")
-      }).catch(()=>{
-        this.$message.success("传输失败")
+      if(this.labelInfos.length == 0){
+        this.$message.error("暂无标注信息")
+        return
+      }
+      request.post("/labelInfo/saveInfos",this.labelInfos).then(response =>{
+        if(response){
+          this.$message.success("保存信息成功")
+        }
+      }).catch(error => {
+        this.$message.error("保存信息失败")
+        console.log(error);
       })
+      //不置空会有重复的信息
+      this.labelInfos = []
+      this.saveImg()
     },
 
-    async saveData(){
+    async saveImg(){
       const blob = await this.gMap.exportLayersToImage(
         { x: 0, y: 0, width: 1920, height: 1080 },
         { type: "blob", format: "image/png" }
       );
       var formData = new FormData();
       formData.append("multipartFile",blob)
-      request.post("/labeling/saveInfos",formData).then(response => {
-          this.imgUrl=response.imgUrl
-          this.getFeatures()
-          this.$message.success("传输成功")
-      }).catch(()=>{
-        this.$message.success("传输失败")
+      request.post("/labelPics/upload",formData)
+      .then(response1 => {
+
+        let labelPics={
+          idImg: this.imglistInedx,
+          width: this.imgList[this.imglistInedx].width,
+          height: this.imgList[this.imglistInedx].height,
+          labelNum: this.gFirstFeatureLayer.getAllFeatures().length,
+          src: response1.imgUrl
+        }
+        console.log("labelPics:",labelPics);
+        return request.post("/labelPics/save",labelPics)
+
+      })
+      .then(response2 =>{
+        if(response2){
+          this.$message.success("保存图片成功")
+          console.log("response2:",response2);
+          this.fullscreenLoading = false
+        }
+      })
+      .catch(error =>{
+        this.$message.error("保存图片失败")
+        console.log("error:",error);
+        this.fullscreenLoading = false
       })
 
       // try{

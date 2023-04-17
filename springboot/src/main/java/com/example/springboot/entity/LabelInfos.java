@@ -9,8 +9,8 @@ import lombok.Data;
 @TableName(value = "label_infos")
 public class LabelInfos {
 
-    @TableId(value = "id")
-    private String id;
+    @TableId(value = "id_info")
+    private String idInfo;
 
     @TableField(value = "id_img")
     private Integer idImg;

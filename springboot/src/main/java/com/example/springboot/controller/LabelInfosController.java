@@ -10,17 +10,19 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 @RestController
-@RequestMapping("/labeling")
+@RequestMapping("/labelInfo")
 public class LabelInfosController {
 
     @Autowired
     private LabelInfosService labelInfosService;
 
-    @PostMapping("/upload")
-    public JSONObject getImgUrl(@RequestParam MultipartFile multipartFile){
-        return labelInfosService.getImgUrl(multipartFile);
-    }
 
+    /**
+     * @description 保存标注信息（一张图片可能有多个标注信息）
+     * @param[1] labelInfos
+     * @return boolean
+     * @time 2023/4/17 14:34
+     */
     @PostMapping("/saveInfos")
     public boolean saveLabelInfos(@RequestBody List<LabelInfos> labelInfos){
         return labelInfosService.saveBatch(labelInfos);
