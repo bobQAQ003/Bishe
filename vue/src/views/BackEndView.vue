@@ -104,10 +104,6 @@
   line-height: 60px;
 }
 
-.el-aside {
-  color: #333;
-  height: 100%;
-}
 </style>
 
 <script>

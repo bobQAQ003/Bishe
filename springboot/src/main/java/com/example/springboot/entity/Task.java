@@ -7,7 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 @Data
-@TableName(value = "tasks")
+@TableName(value = "task")
 public class Task {
     @TableId(type = IdType.AUTO,value = "id_task")
     private Integer idTask;

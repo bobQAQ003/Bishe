@@ -18,6 +18,7 @@ const routes = [
       {path: '/index/home',component: () => import('../views/HomeView.vue')},
       {path: '/index/user',component: () => import('../views/UserView.vue')},
       {path: '/index/backend',component: () => import('../views/BackEndView.vue')},
+      {path: '/index/publish',component: () => import('../views/PublishView.vue')},
     ]
   },
   {
