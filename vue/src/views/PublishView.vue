@@ -38,12 +38,13 @@
                 ref="upload"
                 action=""
                 :on-change="handleChange"
+                :on-remove="handleRemove"
+                :http-request="httpRequest"
                 :file-list="fileList"
-                :http-request="importFile"
-                :auto-upload="true"
+                :auto-upload="false"
                 list-type="picture">
                 <el-button slot="trigger" size="small" type="primary">选取文件</el-button>
-                <el-button style="margin-left: 10px;" size="small" type="success" @click="submitUpload">上传到服务器</el-button>
+                <el-button style="margin-left: 10px;" size="small" type="success" @click="submitUpload" v-loading.fullscreen.lock="fullscreenLoading">上传到服务器</el-button>
                 <div slot="tip" class="el-upload__tip">只能上传jpg/png文件，且文件名不能包含中文</div>
                 </el-upload>
             </el-form-item>
@@ -111,8 +112,9 @@ export default {
         },
       ],
       ratevalue: 1.9,
-      dialogFormVisible: false,         //新添表格
-      taskForm: {},                     //
+      dialogFormVisible: false,         //新添表格是否展示,
+      fullscreenLoading: false,         //屏幕锁定
+      taskForm: {},                     //新建任务 的表单
       options: [
         {
           value: '选项1',
@@ -128,9 +130,9 @@ export default {
         }
       ],
       selectvalue: '',
-      fileList: [],
-      formData: null,
-      imgInfo:{}
+      fileList: [],                     //上传的任务图片列表
+      imgFormData: null,                //存储的图片
+      imgInfos:[]
     };
   },
   methods: {
@@ -141,30 +143,59 @@ export default {
     handlePreview(){
     },
     handleChange(file,fileList){
-      //通过onchanne触发方法获得文件列表
       this.fileList = fileList
+      console.log("filelist:",this.fileList);
     },
-    importFile(){
-      this.formData = new FormData()
-      this.fileList.forEach(item =>{
-        this.formData.append('imgFile',item.raw)
-      })
+    handleSuccess(){
+      //自定义上传后后on-success方法不起作用，需要自己调用
+      this.imgFormData = null
+      this.fileList = []
+      this.fullscreenLoading = false
+    },
+    handleRemove(){
+      this.fileList.pop()
+    },
+    //覆盖默认的action请求，先提取文件内容
+    httpRequest(file){
+      //这里的file是每次添加的文件
+      console.log("file:",file)
     },
     
     submitUpload() {
-      console.log(this.formData.getAll('imgFile'));
-      request.post('/task/imgUpload',this.formData,{
-        headers:{ 
-          "Content-Type": "multipart/form-data" 
+      this.fullscreenLoading = true
+      //数据获取
+      this.imgFormData = new FormData();
+      this.fileList.forEach(item =>{
+        this.imgFormData.append('imgFile',item.raw)
+        let temp = {
+          uid: item.uid,
+          imageName: item.name,
+          url: "ss"
         }
+        this.imgInfos.push(temp)
       })
-      .then(response => {
-        console.log(response);
-        this.$message.success("上传成功")
+
+      //第一次post获取imgurl
+      request.post('/taskImg/imgUpload',this.imgFormData,{
+        headers:{ "Content-Type": "multipart/form-data" }
+      })
+      .then(response1 => {
+        response1.forEach((urls,index) => {
+          this.imgInfos[index].url = urls.imgUrl
+        })
+        //第二次post存储图片
+        return request.post('/taskImg/imgSave',this.imgInfos,{
+          headers:{"Content-Type": "application/json"}
+        })
+      })
+      .then(response2 =>{
+          this.$message.success("上传成功")
+          this.handleSuccess()
       })
       .catch(err => {
         console.log(err);
         this.$message.error("上传失败")
+        this.fullscreenLoading = false
       })
     },
   },

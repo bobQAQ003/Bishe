@@ -1,17 +1,14 @@
 package com.example.springboot.controller;
 
 import com.alibaba.fastjson.JSONArray;
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.example.springboot.entity.Image;
 import com.example.springboot.entity.Task;
-import com.example.springboot.entity.User;
 import com.example.springboot.service.TaskService;
 import org.apache.logging.log4j.util.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -24,6 +21,7 @@ public class TaskController {
     @Autowired
     private TaskService taskService;
 
+
     //保存发布的任务
     @PostMapping
     public boolean save(@RequestBody Task task) {
@@ -35,18 +33,6 @@ public class TaskController {
     public List<Task> getAll(){
         return taskService.list();
         
-    }
-
-    //上传图片到服务器
-    @PostMapping("/imgUpload")
-    public JSONArray getImgUrl(@RequestParam MultipartFile[] imgFile){
-        return taskService.getImgUrl(imgFile);
-    }
-
-    @PostMapping("/chosed")
-    public boolean saveImg(@RequestBody Task task){
-        System.out.println(task.toString());
-        return taskService.updateById(task);
     }
 
     //更新已选中
@@ -72,10 +58,12 @@ public class TaskController {
         return taskService.page(page,queryWrapper);
     }
 
-    //删除
+    //删除任务
     @DeleteMapping("/del/{id_task}")
     public boolean delete(@PathVariable Integer id_task) {
         System.out.println(id_task);
         return taskService.removeById(id_task);
     }
+
+
 }
