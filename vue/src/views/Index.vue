@@ -87,23 +87,6 @@ export default {
     to_ele(){
       this.$router.push('/ele')
     },
-    addtowork(){
-      this.$confirm('是否选择该任务？','提示',{
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'info'
-      }).then(() =>{
-          this.$message({
-            type: 'success',
-            message: '添加成功！'
-          });
-      }).catch(()=>{
-        this.$message({
-          type: 'info',
-          message: '已取消添加'
-        });
-      });
-    }
   },
 };
 </script>

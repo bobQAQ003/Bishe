@@ -25,7 +25,7 @@ public class LabelPicsService extends ServiceImpl<LabelPicsMapper, LabelPics> {
      */
     public JSONObject getImgUrl(MultipartFile multipartFile) {
         // 将byte数组转换为Blob对象
-        String uploadPath = UploadConfig.uploadPath;
+        String uploadPath = UploadConfig.labelPicsuploadPath;
         String uuid = UUID.randomUUID().toString();
         //新文件名前缀
         String fileNamePrefix = new SimpleDateFormat("yyyyMMddHHmmss").format(new Date());

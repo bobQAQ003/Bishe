@@ -1,5 +1,7 @@
 package com.example.springboot.controller;
 
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -11,6 +13,7 @@ import org.apache.logging.log4j.util.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -32,6 +35,18 @@ public class TaskController {
     public List<Task> getAll(){
         return taskService.list();
         
+    }
+
+    //上传图片到服务器
+    @PostMapping("/imgUpload")
+    public JSONArray getImgUrl(@RequestParam MultipartFile[] imgFile){
+        return taskService.getImgUrl(imgFile);
+    }
+
+    @PostMapping("/chosed")
+    public boolean saveImg(@RequestBody Task task){
+        System.out.println(task.toString());
+        return taskService.updateById(task);
     }
 
     //更新已选中
