@@ -20,7 +20,7 @@
               <el-input v-model="taskForm.name" placeholder="请输入内容" maxlength="20" show-word-limit></el-input>
             </el-form-item>
             <el-form-item label="任务类型">
-                <el-select v-model="selectvalue" placeholder="请选择">
+                <el-select v-model="taskForm.taskType" placeholder="请选择">
                     <el-option
                     v-for="item in options"
                     :key="item.value"
@@ -30,7 +30,7 @@
                 </el-select>
             </el-form-item>
             <el-form-item label="任务描述">
-              <el-input v-model="taskForm.discription" placeholder="请输入内容" maxlength="50" show-word-limit></el-input>
+              <el-input v-model="taskForm.description" placeholder="请输入内容" maxlength="50" show-word-limit></el-input>
             </el-form-item>
             <el-form-item label="图片上传">
               <el-upload
@@ -57,9 +57,10 @@
 
         <el-table :data="tableData" border="stripe" stripe="true" @selection-change="handleSelectionChange" >
           <el-table-column type="selection" width="55"></el-table-column>
-          <el-table-column prop="title" label="任务名" width="140" ></el-table-column>
+          <el-table-column prop="taskId" label="任务ID" width="150" ></el-table-column>
+          <el-table-column prop="name" label="任务名" width="140" ></el-table-column>
           <el-table-column prop="taskType" label="任务类型" width="120" ></el-table-column>
-          <el-table-column prop="prescription" label="任务描述" ></el-table-column>
+          <el-table-column prop="description" label="任务描述" ></el-table-column>
           <el-table-column label="操作">
             <template slot-scope="scope">
               <el-button type="success" @click="handleEdit(scope.row)">查看情况<i class="el-icon-edit"></i></el-button>
@@ -106,36 +107,55 @@ export default {
       tableData: [
         //表格数据
         {
-          title: "测试",
+          name: "测试",
           taskType: "测试",
-          prescription: "prescription",
+          description: "prescription",
         },
       ],
+      total: 0,                   //数据总条数
+      pageNum: 0,                 //当前页码 0表示第一页
+      pageSize: 5,                //每页展示条数
       ratevalue: 1.9,
       dialogFormVisible: false,         //新添表格是否展示,
       fullscreenLoading: false,         //屏幕锁定
       taskForm: {},                     //新建任务 的表单
       options: [
         {
-          value: '选项1',
-          label: '类型选择'
+          value: '类型选择',               //选中绑定的
+          label: '类型选择'             //显示的值
         }, 
         {
-          value: '选项2',
+          value: '类型判断',
           label: '类型判断'
         }, 
         {
-          value: '选项3',
+          value: '图片标框',
           label: '图片标框'
         }
       ],
-      selectvalue: '',
       fileList: [],                     //上传的任务图片列表
       imgFormData: null,                //存储的图片
       imgInfos:[]
     };
   },
+  created(){
+    this.load()
+  },
   methods: {
+    load(){
+      request.get("/tasks/taskPage",{
+          params:{
+            pageNum: this.pageNum,
+            pageSize: this.pageSize,
+            name: this.name,
+            taskType: this.taskType,
+          }
+        }).then(res => {
+          //console.log("records",res.records)
+          this.tableData = res.records
+          this.total = res.total
+        })
+    },
     taskAdd(){
         this.dialogFormVisible = true
         this.taskForm = {}
@@ -198,6 +218,47 @@ export default {
         this.fullscreenLoading = false
       })
     },
+
+    save(){
+      this.taskForm.taskId = crypto.randomUUID();
+      this.taskForm.userId = new Date().getTime();
+      switch(this.taskForm.taskType){
+        case '类型选择':
+          this.taskForm.taskRouter = '选项1';
+          break;
+        case '类型判断':
+          this.taskForm.taskRouter = '选项2';
+          break;
+        case '图片标框':
+          this.taskForm.taskRouter = '选项3';
+          break;
+      }
+      console.log("form",this.taskForm);
+      request.post('/tasks/savePublic',this.taskForm)
+      .then(response => {
+        console.log("response",response);
+        this.$message.success("保存成功")
+        this.dialogFormVisible = false
+        this.taskForm = {}
+        this.load()
+      })
+      .catch(error => {
+        console.log("error",error);
+        this.$message.error("保存失败")
+        this.dialogFormVisible = false
+        this.taskForm = {}
+        this.load()
+      })
+    },
+
+    handleSizeChange(pageSize){
+      this.pageSize = pageSize
+      this.load()
+    },
+    handleCurrentChange(pageNum){
+      this.pageNum = pageNum
+      this.load()
+    }
   },
 };
 </script>
