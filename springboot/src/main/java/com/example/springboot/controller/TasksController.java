@@ -1,16 +1,23 @@
 package com.example.springboot.controller;
 
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.springboot.entity.Task;
+import com.example.springboot.entity.TaskImage;
 import com.example.springboot.entity.Tasks;
+import com.example.springboot.mapper.TaskImageMapper;
+import com.example.springboot.service.TaskImageService;
 import com.example.springboot.service.TasksService;
+import com.example.springboot.util.SaveRequest;
 import org.apache.logging.log4j.util.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/tasks")
@@ -19,10 +26,16 @@ public class TasksController {
     @Autowired
     private TasksService tasksService;
 
+    @Autowired
+    private TaskImageService taskImageService;
+
     //保存发布任务的信息
     @PostMapping("/savePublic")
-    public boolean savePublicTask(@RequestBody Tasks tasks){
-        return tasksService.save(tasks);
+    public boolean savePublicTask(@RequestBody SaveRequest saveRequest){
+        System.out.println("tasks: "+ saveRequest.getTasks().toString());
+        System.out.println("taskImage: "+ saveRequest.getTaskImages().toString());
+
+        return tasksService.save(saveRequest.getTasks()) && taskImageService.saveBatch(saveRequest.getTaskImages());
     }
 
     //查出所有任务

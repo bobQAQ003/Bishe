@@ -172,6 +172,12 @@ export default {
       this.fileList = []
       this.fullscreenLoading = false
     },
+    handleFail(){
+      //上传失败后调用
+      this.imgFormData = null
+      this.fileList = []
+      this.fullscreenLoading = false
+    },
     handleRemove(){
       this.fileList.pop()
     },
@@ -180,21 +186,23 @@ export default {
       //这里的file是每次添加的文件
       console.log("file:",file)
     },
-    
-    submitUpload() {
-      this.fullscreenLoading = true
-      //数据获取
+
+    beforeUpload(){
       this.imgFormData = new FormData();
       this.fileList.forEach(item =>{
         this.imgFormData.append('imgFile',item.raw)
         let temp = {
-          uid: item.uid,
+          imageId: item.uid,
           imageName: item.name,
           url: "ss"
         }
         this.imgInfos.push(temp)
       })
-
+    },
+    
+    submitUpload() {
+      this.fullscreenLoading = true
+      this.beforeUpload()
       //第一次post获取imgurl
       request.post('/taskImg/imgUpload',this.imgFormData,{
         headers:{ "Content-Type": "multipart/form-data" }
@@ -204,6 +212,7 @@ export default {
           this.imgInfos[index].url = urls.imgUrl
         })
         //第二次post存储图片
+        console.log("imgInfos:",this.imgInfos);
         return request.post('/taskImg/imgSave',this.imgInfos,{
           headers:{"Content-Type": "application/json"}
         })
@@ -215,13 +224,28 @@ export default {
       .catch(err => {
         console.log(err);
         this.$message.error("上传失败")
-        this.fullscreenLoading = false
+        this.handleFail()
       })
+    },
+
+    beforeSave(taskId){
+      this.beforeUpload()
+      let taskImg = []
+      this.imgInfos.forEach(item =>{
+        console.log(item);
+        let tmp = {
+          taskId: taskId,
+          imageId: item.imageId
+        }
+        taskImg.push(tmp)
+      })
+      return taskImg
     },
 
     save(){
       this.taskForm.taskId = crypto.randomUUID();
       this.taskForm.userId = new Date().getTime();
+      let taskImages = this.beforeSave(this.taskForm.taskId)
       switch(this.taskForm.taskType){
         case '类型选择':
           this.taskForm.taskRouter = '选项1';
@@ -234,7 +258,18 @@ export default {
           break;
       }
       console.log("form",this.taskForm);
-      request.post('/tasks/savePublic',this.taskForm)
+      console.log("taskImages",taskImages);
+      //保存发布的任务数据
+      let datas = {
+        tasks: this.taskForm,
+        taskImages: taskImages
+      }
+      console.log("datas:",datas)
+      request.post('/tasks/savePublic',JSON.stringify(datas),{
+        headers:{
+          "Content-Type": "application/json"
+        }
+      })
       .then(response => {
         console.log("response",response);
         this.$message.success("保存成功")

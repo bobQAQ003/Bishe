@@ -64,7 +64,7 @@ public class ImageService  extends ServiceImpl<ImageMapper, Image> {
      */
 
     public boolean saveTaskImg(List<Image> images) {
-
+        System.out.println(images.get(0).toString());
         return saveBatch(images);
     }
 }
