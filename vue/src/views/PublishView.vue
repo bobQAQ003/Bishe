@@ -15,11 +15,11 @@
         </div>
 
         <el-dialog title="新添任务信息" :visible.sync="dialogFormVisible" width="40%" >
-          <el-form :v-model="taskForm" label-width="80px" size="small" label-position="left">
-            <el-form-item label="任务名称">
+          <el-form :model="taskForm" :rules="taskRules" label-width="80px" size="small" label-position="left">
+            <el-form-item label="任务名称" prop="name">
               <el-input v-model="taskForm.name" placeholder="请输入内容" maxlength="20" show-word-limit></el-input>
             </el-form-item>
-            <el-form-item label="任务类型">
+            <el-form-item label="任务类型" prop="taskType">
                 <el-select v-model="taskForm.taskType" placeholder="请选择">
                     <el-option
                     v-for="item in options"
@@ -29,7 +29,7 @@
                     </el-option>
                 </el-select>
             </el-form-item>
-            <el-form-item label="任务描述">
+            <el-form-item label="任务描述" prop="description">
               <el-input v-model="taskForm.description" placeholder="请输入内容" maxlength="50" show-word-limit></el-input>
             </el-form-item>
             <el-form-item label="图片上传">
@@ -118,7 +118,12 @@ export default {
       ratevalue: 1.9,
       dialogFormVisible: false,         //新添表格是否展示,
       fullscreenLoading: false,         //屏幕锁定
-      taskForm: {},                     //新建任务 的表单
+      taskForm: {},                     //新建任务的表单
+      taskRules: {
+        name:[{required: true, message: '请输入任务名称', trigger: 'blur'}],
+        taskType:[{required: true, message: '请选择类型', trigger: 'change'}],
+        description:[{required: true, message: '请输入任务描述', trigger: 'blur'}]
+      },
       options: [
         {
           value: '类型选择',               //选中绑定的
@@ -135,7 +140,8 @@ export default {
       ],
       fileList: [],                     //上传的任务图片列表
       imgFormData: null,                //存储的图片
-      imgInfos:[]
+      imgInfos:[],
+      imgUploadSuccess: false       //上传图片是否成功
     };
   },
   created(){
@@ -171,6 +177,7 @@ export default {
       this.imgFormData = null
       this.fileList = []
       this.fullscreenLoading = false
+      this.imgUploadSuccess = true
     },
     handleFail(){
       //上传失败后调用
@@ -243,6 +250,10 @@ export default {
     },
 
     save(){
+      if(!this.imgUploadSuccess){
+        this.$message.error("暂未上传图片或上传图片失败")
+        return
+      }
       this.taskForm.taskId = crypto.randomUUID();
       this.taskForm.userId = new Date().getTime();
       let taskImages = this.beforeSave(this.taskForm.taskId)
