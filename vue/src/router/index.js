@@ -55,6 +55,11 @@ const routes = [
     path: '/label',
     name: 'label',
     component: () => import('@/views/TestView/Label.vue')
+  },
+  {
+    path: '/login',
+    name: 'login',
+    component: () => import('@/views/Login/Login.vue')
   }
 ]
 

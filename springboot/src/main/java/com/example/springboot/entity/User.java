@@ -1,23 +1,32 @@
 package com.example.springboot.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @Data
-@TableName(value = "sys_user")
+@TableName(value = "user")
 public class User {
-    @TableId(type = IdType.AUTO)
-    private Integer id;
+
+    @TableId(value = "user_id")
+    private String userId;
+
+    @TableField(value = "username")
     private String username;
-    @JsonIgnore
-    private String password;
+
+    @TableField("nickname")
     private String nickname;
-    private String email;
+
+    @TableField(value = "password")
+    private String password;
+
+    @TableField("mail")
+    private String mail;
+
+    @TableField("phone")
     private String phone;
-    private String address;
+
 }

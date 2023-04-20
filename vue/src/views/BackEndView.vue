@@ -10,6 +10,7 @@
               v-model="title"
             ></el-input>
             <el-input
+
               style="width: 200px; margin-right: 5px"
               placeholder="请输入任务类型"
               suffix-icon="el-icon-message"
@@ -33,6 +34,7 @@
               >导出 <i class="el-icon-download"></i
             ></el-button>
           </div>
+
 
           <el-table :data="tableData" border="stripe" stripe="true" @selection-change="handleSelectionChange">
             <el-table-column type="selection" width="55"></el-table-column>

@@ -11,6 +11,12 @@ public class CorsConfig {
     // 当前跨域请求最大有效时长。这里默认1天
     private static final long MAX_AGE = 24 * 60 * 60;
 
+    /**
+     * @description 跨域配置
+     * @return CorsFilter
+     * @time 2023/4/20 21:51
+     */
+
     @Bean
     public CorsFilter corsFilter() {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
