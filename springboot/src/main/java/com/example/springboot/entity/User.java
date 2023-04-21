@@ -26,7 +26,5 @@ public class User {
     @TableField("mail")
     private String mail;
 
-    @TableField("phone")
-    private String phone;
 
 }

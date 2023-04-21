@@ -1,40 +1,40 @@
 <template>
   <div class="login-wrapper">
     <el-card class="card-wrapper">
-      <el-form class="form-wrapper" :model="registerForm" ref="registerForm">
+      <el-form class="form-wrapper" :rules="rules" :model="registerForm" ref="registerForm">
         <h2>用户注册</h2>
-        <el-form-item prop="username">
-          <div class="form-item-wrapper">
-            <p class="el-icon-user" style="height:20px;width:30px"></p>
+        <div class="form-item-wrapper">
+          <p class="el-icon-user" style="height:20px;width:30px"></p>
+          <el-form-item prop="username">
             <el-input v-model="registerForm.username" placeholder="请输入用户名" size="medium"></el-input>
-          </div>
-        </el-form-item>
-        <el-form-item prop="nickname">
-          <div class="form-item-wrapper">
-            <p class="el-icon-user-solid" style="height:20px;width:30px"></p>
+          </el-form-item>
+        </div>
+        <div class="form-item-wrapper">
+          <p class="el-icon-user-solid" style="height:20px;width:30px"></p>
+          <el-form-item prop="nickname">
             <el-input v-model="registerForm.nickname" placeholder="请输入昵称" size="medium"></el-input>
-          </div>
-        </el-form-item>
-        <el-form-item  prop="password">
-          <div class="form-item-wrapper">
-            <p class="el-icon-lock" style="height:20px;width:30px"></p>
+          </el-form-item>
+        </div>
+        <div class="form-item-wrapper">
+          <p class="el-icon-lock" style="height:20px;width:30px"></p>
+          <el-form-item  prop="password">
             <el-input type="password" v-model="registerForm.password" placeholder="请输入密码" size="medium" show-password></el-input>
-          </div>
-        </el-form-item>
-        <el-form-item  prop="mail">
-          <div class="form-item-wrapper">
-            <p class="el-icon-message" style="height:20px;width:30px"></p>
-            <el-input v-model="registerForm.mail" placeholder="请输入邮箱" size="medium"></el-input>
-          </div>
-        </el-form-item>
-        <el-form-item  prop="phone">
-          <div class="form-item-wrapper">
-            <p class="el-icon-phone" style="height:20px;width:30px"></p>
-            <el-input v-model="registerForm.phone" placeholder="手机号" size="medium"></el-input>
-          </div>
-        </el-form-item>
+          </el-form-item>
+        </div>
+        <div class="form-item-wrapper">
+          <p class="el-icon-key" style="height:20px;width:30px"></p>
+          <el-form-item  prop="checkPass">
+            <el-input type="password" v-model="registerForm.checkPass" placeholder="确认密码" size="medium" show-password></el-input>
+          </el-form-item>
+        </div>
+        <div class="form-item-wrapper">
+          <p class="el-icon-message" style="height:20px;width:30px"></p>
+          <el-form-item  prop="mail">
+            <el-input v-model="registerForm.mail" placeholder="请输入邮箱" type="mail" size="medium"></el-input>
+          </el-form-item>
+        </div>
         <el-form-item>
-          <el-button type="primary" @click="handleRegister" size="medium">确定</el-button>
+          <el-button type="primary" @click="submitForm" size="medium">确定</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -46,28 +46,128 @@ import request from '@/utils/request';
 
 export default {
   data() {
+    var checkUsername = (rule, value, callback) => {
+      const reg = /[\u4e00-\u9fa5]/
+      if (!value) {
+        return callback(new Error('用户名不能为空'));
+      }
+      setTimeout(() => {
+        if (reg.test(value)){
+          callback(new Error('不能含有中文'));
+        }else{
+          callback();
+        }
+      }, 500);
+    };
+    var checkNickname = (rule, value, callback) => {
+      if (!value) {
+        return callback(new Error('昵称不能为空'));
+      }else{
+        return callback();
+      }
+    };
+    var checkPassword = (rule, value, callback) => {
+      const reg = /^[a-zA-Z0-9_]+$/
+      if (value.length < 6) {
+        return callback(new Error('密码至少6位'));
+      }else if(value.length > 16){
+        return callback(new Error('密码不能超过16位'));
+      }
+      setTimeout(() => {
+        if (!reg.test(value)){
+          callback(new Error('只能是数字、大小写字母、下划线组成'));
+        }else{
+          callback();
+        }
+      }, 500);
+    };
+    var checkPassword2 = (rule, value, callback) => {
+      if (value === '') {
+        return callback(new Error('请再次输入密码'));
+      }else if(value != this.registerForm.password){
+        return callback(new Error('两次输入的密码不同'));
+      }else{
+        return callback();
+      }
+      
+    };
+    var checkMail = (rule, value, callback) => {
+      const mailReg = /^([a-zA-Z0-9_-])+@([a-zA-Z0-9_-])+(.[a-zA-Z0-9_-])+/
+      if (!value) {
+        return callback(new Error('邮箱不能为空'))
+      }
+      setTimeout(() => {
+        if (mailReg.test(value)) {
+          callback()
+        } else {
+          callback(new Error('请输入正确的邮箱格式'))
+        }
+      }, 100)
+    };
     return {
       registerForm: {
+        userId: "",
         username: "",
         nickname: "",
         password: "",
+        checkPass: "",
         mail: "",
-        phone: ""
+      },
+      rules:{
+        username: [ {validator: checkUsername, trigger: ['blur', 'change']} ],
+        nickname: [ {validator: checkNickname, trigger: 'blur'} ],
+        password: [ {validator: checkPassword, trigger: 'blur'} ],
+        checkPass: [ {validator: checkPassword2, trigger: 'blur'} ],
+        mail: [ {validator: checkMail, trigger: ['blur', 'change']} ],
       }
     };
   },
   methods: {
-    handleRegister(){
-        request.post("/user/register",this.registerForm)
-        .then(response =>{
-            console.log("response",response);
-            this.$message.success("成功")
-        })
-        .catch(error => {
-            console.log(error);
-            this.$message.error("传输失败",error)
-        })
+    submitForm(){
+      this.$refs.registerForm.validate(valid => {
+        if(valid){
+          // 使用 Object.assign 进行浅拷贝
+          const formData = Object.assign({}, this.registerForm);
+          // 去除确认密码字段
+          delete formData.checkPass;
+          this.handleRegister(formData)
+        }else{
+          console.log(this.registerForm);
+          return false
+        }
+      });
+    },
+    handleRegister(formData){
+      request.post("/user/register",formData)
+      .then(response =>{
+        switch(response.msg){
+          case "success":
+            this.$message.success("注册成功");
+            window.history.back()
+            this.resetForm("registerForm")
+            break;
+          case "username_exist":
+            this.$message.error("用户名已存在");
+            break;
+          case "mail_exists":
+            this.$message.error("邮箱已被注册");
+            break;
+          case "error":
+            this.$message.error("未知错误");
+            break
+          default:
+            break;
+        }
+      })
+      .catch(error => {
+          console.log(error);
+          this.$message.error("未知错误")
+      })    
+    },
+    resetForm(formName) {
+      this.$refs[formName].resetFields();
     }
+
   }
 };
 </script>
@@ -86,8 +186,8 @@ export default {
   margin-bottom: 20px;
 }
 .card-wrapper{
-  width: 30%;
-  height: 70%;
+  width: 35%;
+  height: 65%;
   border-radius: 10px;
   background-color: #F7F7F7;
 }
@@ -102,6 +202,6 @@ export default {
   flex-direction: row;
 }
 .el-input{
-  width: 30vh;
+  width: 43vh;
 }
 </style>

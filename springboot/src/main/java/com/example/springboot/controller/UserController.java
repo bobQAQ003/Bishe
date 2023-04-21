@@ -8,9 +8,6 @@ import com.example.springboot.util.LoginRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/user")
@@ -19,17 +16,17 @@ public class UserController {
     @Autowired
     private UserService userService;
 
-    //注册保存
+    //注册校验保存
     @PostMapping("/register")
-    public boolean userRegister(@RequestBody User user){
-        user.setUserId(UUID.randomUUID()+new SimpleDateFormat("yyyyMMddHHmmss").format(new Date()));
-        return userService.save(user);
+    public JSONObject userRegister(@RequestBody User user){
+        return userService.RegisterCheck(user);
     }
 
-    //登录查询
+    //登录校验
     @PostMapping("/login")
     public JSONObject userLogin(@RequestBody LoginRequest loginRequest){
         return userService.LoginCheck(loginRequest);
     }
+
 
 }

@@ -78,7 +78,7 @@ export default {
       console.log(this.loginForm);
       request.post("/user/login",this.loginForm)
       .then(response => {
-        switch(response.result){
+        switch(response.msg){
           case "success":
             this.$message.success("登录成功");
             this.$router.push("/");
