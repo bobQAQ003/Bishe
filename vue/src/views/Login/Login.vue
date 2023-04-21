@@ -1,22 +1,22 @@
 <template>
   <div class="login-wrapper">
     <el-card class="card-wrapper">
-      <el-form class="form-wrapper" :model="loginForm" ref="loginForm">
+      <el-form class="form-wrapper" :rules="rules" :model="loginForm" ref="loginForm" status-icon>
         <h2>用户登录</h2>
-        <el-form-item prop="username">
-          <div class="form-item-wrapper">
-            <p class="el-icon-user" style="height:20px;width:30px"></p>
+        <div class="form-item-wrapper">
+          <p class="el-icon-user" style="height:20px;width:30px"></p>
+          <el-form-item prop="username" class="my-error-class">
             <el-input v-model="loginForm.username" placeholder="请输入用户名" size="medium"></el-input>
-          </div>
-        </el-form-item>
-        <el-form-item  prop="password">
-          <div class="form-item-wrapper">
-            <p class="el-icon-lock" style="height:20px;width:30px"></p>
+          </el-form-item>
+        </div>
+        <div class="form-item-wrapper">
+          <p class="el-icon-lock" style="height:20px;width:30px"></p>
+          <el-form-item prop="password">
             <el-input type="password" v-model="loginForm.password" placeholder="请输入密码" size="medium" show-password></el-input>
-          </div>
-        </el-form-item>
+          </el-form-item>
+        </div>
         <el-form-item>
-          <el-button type="primary" @click="handleLogin" size="medium">登录</el-button>
+          <el-button type="primary" @click="submitForm" size="medium">登录</el-button>
           <el-button type="primary" @click="handleRegister" size="medium">注册</el-button>
         </el-form-item>
       </el-form>
@@ -29,31 +29,85 @@ import request from '@/utils/request';
 
 export default {
   data() {
+    var checkUsername = (rule, value, callback) => {
+      const reg = /[\u4e00-\u9fa5]/
+      if (!value) {
+        return callback(new Error('用户名不能为空'));
+      }
+      setTimeout(() => {
+        if (reg.test(value)){
+          callback(new Error('不能含有中文'));
+        }else{
+          callback();
+        }
+      }, 1000);
+    };
+    var checkPassword = (rule, value, callback) => {
+      if (value.length < 6) {
+        return callback(new Error('密码至少6位'));
+      }else{
+        return callback();
+      }
+      
+    };
     return {
+      usernames: [],
       loginForm: {
         username: "",
         password: ""
+      },
+      rules:{
+        username: [ {validator: checkUsername, trigger: 'blur'} ],
+        password: [ {validator: checkPassword, trigger: 'blur'} ]
       }
     };
   },
   methods: {
-    handleLogin() {
-      request.get("/user/login",{
-        params:{
-          username: this.loginForm.username,
-          password: this.loginForm.password
+    //先进行简单的校验，校验通过再发送请求
+    submitForm() {
+      this.$refs.loginForm.validate(valid => {
+        if(valid){
+          this.handleLogin()
+        }else{
+          return
+        }
+      });
+    },
+    //请求登录
+    handleLogin(){
+      console.log(this.loginForm);
+      request.post("/user/login",this.loginForm)
+      .then(response => {
+        switch(response.result){
+          case "success":
+            this.$message.success("登录成功");
+            this.$router.push("/");
+            this.resetForm("loginForm")
+            break;
+          case "wrong":
+            this.$message.error("密码错误");
+            break;
+          case "none":
+            this.$message.error("用户名不存在");
+            break;
+          case "error":
+            this.$message.error("未知错误");
+            break
+          default:
+            break;
         }
       })
-      .then(response => {
-        if(response) this.$message.success("成功")
-        else this.$message.error("失败")
-      })
       .catch(error =>{
-        this.$message.error("传输失败",error)
+        this.$message.error("未知错误")
       })
     },
+    //注册
     handleRegister(){
-
+      this.$router.push("/register")
+      this.resetForm("loginForm")
+    },
+    resetForm(formName) {
+      this.$refs[formName].resetFields();
     }
   }
 };
@@ -89,6 +143,6 @@ export default {
   flex-direction: row;
 }
 .el-input{
-  width: 30vh;
+  width: 35vh;
 }
 </style>
