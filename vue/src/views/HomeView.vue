@@ -6,7 +6,7 @@
             <el-col :span="6" v-for="item in row" :key="item.idTask">
               <div class="grid-content">
                 <img src="../assets/logo.png" class="img" />
-                <div style="font-size: 18px; color: black; width: 100%">{{item.title}}</div>
+                <div style="font-size: 18px; color: black; width: 100%">{{item.name}}</div>
                 <div style="width: 100%;height: 20px;margin-left: 30px;margin-top: 15px;">
                   <p class="el-icon-pie-chart" style="float: left; margin: 0"></p>
                   <p style="float: left; font-size: 14px; width: 20%; margin: 0">类型：</p>
@@ -15,11 +15,11 @@
                 <div style="width: 100%;height: 40px; margin-left: 30px;margin-top: 10px;">
                   <p class="el-icon-document" style="float: left; margin-left: 28px; margin: 0"></p>
                   <p style="float: left; font-size: 14px; width: 20%; margin: 0">描述：</p>
-                  <p style="float: left;font-size: 14px;text-align: left;width: 50%;margin: 0;line-height: 22px;">{{item.prescription}}</p>
+                  <p style="float: left;font-size: 14px;text-align: left;width: 50%;margin: 0;line-height: 22px;">{{item.description}}</p>
                 </div>
                 <div style=" width: 100%;height: 40px;margin-top: 30px;margin-bottom: 15px;">
                   <el-button @click="addtowork(item)" round size="medium" :disabled="isDisable(item.chosed)">接取任务</el-button>
-                  <el-button @click="to_try(item.taskTest)" round size="medium" >立即体验</el-button>
+                  <el-button @click="to_try(item.taskRouter)" round size="medium" >立即体验</el-button>
                 </div>
               </div>
             </el-col>
@@ -189,10 +189,8 @@ export default {
   },
   methods: {
     load(){
-      request.get("/task/",{
-        params:{
-        }
-      }).then(res => {
+      request.post("/tasks/getAll")
+      .then(res => {
         this.col_data = res
         for(var i=0; i<res.length;i+=4){
           this.row_data.push(res.slice(i,i+4));

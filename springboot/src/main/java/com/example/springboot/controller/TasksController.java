@@ -8,6 +8,8 @@ import com.example.springboot.util.SaveRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/tasks")
 public class TasksController {
@@ -17,6 +19,12 @@ public class TasksController {
 
     @Autowired
     private TaskImageService taskImageService;
+
+    //获取所有的任务-任务广场
+    @PostMapping("/getAll")
+    public List<Tasks> getAll(){
+        return tasksService.list();
+    }
 
     //保存发布任务的信息
     @PostMapping("/savePublic")

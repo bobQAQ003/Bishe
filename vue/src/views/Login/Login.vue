@@ -86,7 +86,7 @@ export default {
             }else{
               // 如果登录成功，保存用户名到本地存储
               localStorage.setItem("userId", response.userId)
-              // 触发一个事件，将用户名传递给父组件
+              // 触发一个事件，将用户ID传递给父组件
               this.$emit("login-success", response.userId)
               this.$router.push("/");
               this.resetForm("loginForm")
