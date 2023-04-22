@@ -65,6 +65,17 @@ const routes = [
     path: '/register',
     name: 'register',
     component: () => import('@/views/Login/Register.vue')
+  },
+  {
+    path: '/admin',
+    name: 'admin',
+    component: () => import('@/views/BackStage/Admin.vue'),
+    redirect: '/admin/users',
+    children:[
+      {path: '/admin/users',component: () => import('@/views/BackStage/UserManage.vue')},
+      {path: '/admin/tasks',component: () => import('@/views/BackStage/TaskManage.vue')},
+      {path: '/admin/self',component: () => import('@/views/BackStage/Self.vue')},
+    ]
   }
 ]
 

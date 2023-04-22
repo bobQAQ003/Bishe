@@ -51,9 +51,8 @@ export default {
       
     };
     return {
-      usernames: [],
       loginForm: {
-        username: "",
+        username: this.$route.query.username,
         password: ""
       },
       rules:{
@@ -75,14 +74,23 @@ export default {
     },
     //请求登录
     handleLogin(){
-      console.log(this.loginForm);
+      //console.log(this.loginForm);
       request.post("/user/login",this.loginForm)
       .then(response => {
         switch(response.msg){
           case "success":
             this.$message.success("登录成功");
-            this.$router.push("/");
-            this.resetForm("loginForm")
+            if(this.loginForm.username == "admin"){
+              this.$router.push("/admin");
+              this.resetForm("loginForm");
+            }else{
+              // 如果登录成功，保存用户名到本地存储
+              localStorage.setItem("userId", response.userId)
+              // 触发一个事件，将用户名传递给父组件
+              this.$emit("login-success", response.userId)
+              this.$router.push("/");
+              this.resetForm("loginForm")
+            }
             break;
           case "wrong":
             this.$message.error("密码错误");

@@ -15,7 +15,7 @@
         </el-menu>
 
         <el-main style="margin: 10px">
-          <router-view></router-view>
+          <router-view :userId="userId"></router-view>
         </el-main>
     </el-container>
   </div>
@@ -42,51 +42,30 @@
 .el-col {
   border-radius: 4px;
 }
-.bg-purple-dark {
-  background: #99a9bf;
-}
-
-.bg-purple-light {
-  background: #e5e9f2;
-}
-.grid-content {
-  border-radius: 4px;
-  min-height: 100px;
-  background: #d3dce6;
-  float: left;
-  text-align: center;
-  width: 100%;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-}
-.row-bg {
-  padding: 10px 0;
-  background-color: #f9fafc;
-}
-.img {
-  height: 200px;
-  width: 100%;
-}
 </style>
 
 <script>
-import { Collapse } from "element-ui";
 
 export default {
   name: "HomeView",
   data() {
     return {
+      userId: null // 初始值为 null
     };
   },
+  mounted() {
+    // 当组件挂载完成后，检查本地存储中是否保存了用户名
+    const userId = localStorage.getItem("userId")
+    if (userId) {
+      // 如果有用户名，则将其保存到数据属性中
+      this.userId = userId
+    }
+  },
   methods: {
-    to_cloth(){
-      this.$router.push('/cloth')
-    },
-    to_food(){
-      this.$router.push('/food')
-    },
-    to_ele(){
-      this.$router.push('/ele')
-    },
+    handleLoginSuccess(userId) {
+      // 从登录组件传递过来的用户名
+      this.userId = userId
+    }
   },
 };
 </script>

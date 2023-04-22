@@ -38,6 +38,7 @@
         </el-form-item>
       </el-form>
     </el-card>
+    
   </div>
 </template>
 
@@ -143,7 +144,12 @@ export default {
         switch(response.msg){
           case "success":
             this.$message.success("注册成功");
-            window.history.back()
+            this.$router.push({
+              path: "/login",
+              query: {
+                username: this.registerForm.username
+              }
+            })
             this.resetForm("registerForm")
             break;
           case "username_exist":

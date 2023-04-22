@@ -14,8 +14,8 @@
           <el-button type="danger" @click="delBatch">批量删除 <i class="el-icon-remove-outline"></i></el-button>
         </div>
 
-        <el-dialog title="新添任务信息" :visible.sync="dialogFormVisible" width="40%" >
-          <el-form :model="taskForm" :rules="taskRules" label-width="80px" size="small" label-position="left">
+        <el-dialog title="新添任务信息" :visible.sync="dialogFormVisible" destroy-on-close="true" width="40%" :before-close="handleClose">
+          <el-form :model="taskForm" :rules="taskRules" label-width="80px" ref="taskForm" size="small" label-position="left">
             <el-form-item label="任务名称" prop="name">
               <el-input v-model="taskForm.name" placeholder="请输入内容" maxlength="20" show-word-limit></el-input>
             </el-form-item>
@@ -102,8 +102,15 @@ import axios from 'axios';
 
 export default {
   name: "backendView",
+  props: {
+    userId: {
+      type: String,
+      required: true
+    }
+  },  
   data() {
     return {
+      userId: this.userId,
       tableData: [
         //表格数据
         {
@@ -149,12 +156,13 @@ export default {
   },
   methods: {
     load(){
-      request.get("/tasks/taskPage",{
+      request.get("/tasks/taskForUser",{
           params:{
             pageNum: this.pageNum,
             pageSize: this.pageSize,
             name: this.name,
             taskType: this.taskType,
+            userId: this.userId
           }
         }).then(res => {
           //console.log("records",res.records)
@@ -168,10 +176,12 @@ export default {
     },
     handlePreview(){
     },
+    //每次添加照片时都会触发
     handleChange(file,fileList){
       this.fileList = fileList
       console.log("filelist:",this.fileList);
     },
+    //上传成功后
     handleSuccess(){
       //自定义上传后后on-success方法不起作用，需要自己调用
       this.imgFormData = null
@@ -185,6 +195,7 @@ export default {
       this.fileList = []
       this.fullscreenLoading = false
     },
+    //删除添加的图片
     handleRemove(){
       this.fileList.pop()
     },
@@ -193,7 +204,7 @@ export default {
       //这里的file是每次添加的文件
       console.log("file:",file)
     },
-
+    //上传前先提取文件内容
     beforeUpload(){
       this.imgFormData = new FormData();
       this.fileList.forEach(item =>{
@@ -206,7 +217,7 @@ export default {
         this.imgInfos.push(temp)
       })
     },
-    
+    //上传图片
     submitUpload() {
       this.fullscreenLoading = true
       this.beforeUpload()
@@ -235,6 +246,7 @@ export default {
       })
     },
 
+    //在保存发布任务前
     beforeSave(taskId){
       this.beforeUpload()
       let taskImg = []
@@ -249,13 +261,14 @@ export default {
       return taskImg
     },
 
+    //保存发布的任务
     save(){
       if(!this.imgUploadSuccess){
         this.$message.error("暂未上传图片或上传图片失败")
         return
       }
       this.taskForm.taskId = crypto.randomUUID();
-      this.taskForm.userId = new Date().getTime();
+      this.taskForm.userId = this.userId
       let taskImages = this.beforeSave(this.taskForm.taskId)
       switch(this.taskForm.taskType){
         case '类型选择':
@@ -285,6 +298,8 @@ export default {
         console.log("response",response);
         this.$message.success("保存成功")
         this.dialogFormVisible = false
+        this.imgUploadSuccess = false       //上传图片是否成功
+        this.fileList = []
         this.taskForm = {}
         this.load()
       })
@@ -292,9 +307,18 @@ export default {
         console.log("error",error);
         this.$message.error("保存失败")
         this.dialogFormVisible = false
+        this.imgUploadSuccess = false       //上传图片是否成功
+        this.fileList = []
         this.taskForm = {}
         this.load()
       })
+    },
+
+    //对话框关闭前
+    handleClose(done){
+      this.$refs.taskForm.resetFields();
+      this.fileList = []
+      done()
     },
 
     handleSizeChange(pageSize){

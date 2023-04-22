@@ -1,7 +1,7 @@
 package com.example.springboot.controller;
 
 import com.alibaba.fastjson.JSONObject;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.example.springboot.entity.User;
 import com.example.springboot.service.UserService;
 import com.example.springboot.util.LoginRequest;
@@ -28,5 +28,19 @@ public class UserController {
         return userService.LoginCheck(loginRequest);
     }
 
+    //admin获取所有用户信息-分页
+    @GetMapping("/page")
+    public IPage<User> getInfos(@RequestParam Integer pageNum,
+                                   @RequestParam Integer pageSize,
+                                   @RequestParam (defaultValue = "")String username,
+                                   @RequestParam (defaultValue = "")String nickname) {
+        return userService.getInfos(pageNum,pageSize,username,nickname);
+    }
+
+    //删除
+    @DeleteMapping("/del/{id}")
+    public boolean delete(@PathVariable String id) {
+        return userService.removeById(id);
+    }
 
 }

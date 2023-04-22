@@ -3,11 +3,14 @@ package com.example.springboot.service;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.springboot.entity.User;
 import com.example.springboot.mapper.UserMapper;
 import com.example.springboot.util.LoginRequest;
-import com.example.springboot.util.SaveRequest;
+
+import org.apache.logging.log4j.util.Strings;
 import org.springframework.stereotype.Service;
 
 import java.text.SimpleDateFormat;
@@ -27,11 +30,14 @@ public class UserService extends ServiceImpl<UserMapper, User> {
         QueryWrapper<User> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("username",loginRequest.getUsername());
         String msg = "error";
+        String userId = "";
         if (baseMapper.selectCount(queryWrapper) > 0){
             //用户存在
             queryWrapper.eq("password",loginRequest.getPassword());
             if (baseMapper.selectCount(queryWrapper) > 0){
                 //用户存在且密码正确
+                //拿到uerId
+                userId = baseMapper.selectList(queryWrapper).get(0).getUserId();
                 msg = "success";
             }else {
                 //用户存在但是密码不对
@@ -43,6 +49,7 @@ public class UserService extends ServiceImpl<UserMapper, User> {
         }
         JSONObject res = new JSONObject();
         res.put("msg",msg);
+        res.put("userId",userId);
         return res;
     }
 
@@ -83,5 +90,25 @@ public class UserService extends ServiceImpl<UserMapper, User> {
             res.put("msg", "error");
         }
         return res;
+    }
+
+
+    /**
+     * @description admin分页获取所有用户信息
+     * @param[1] pageNum 当前页
+     * @param[2] pageSize 每页展示大小
+     * @param[3] username 用户名（模糊查询使用）
+     * @param[4] nickname 昵称（模糊查询使用）
+     * @return IPage<User>
+     * @time 2023/4/22 17:04
+     */
+    public IPage<User> getInfos(Integer pageNum,Integer pageSize,String username,String nickname){
+        IPage<User> page = new Page<>(pageNum, pageSize);
+        QueryWrapper<User> queryWrapper = new QueryWrapper<>();
+        queryWrapper.like(Strings.isNotEmpty(username),"username",username);         //模糊查询,防止为null值但是条件匹配的数据找不到
+        queryWrapper.like(Strings.isNotEmpty(nickname),"nickname",nickname);
+        queryWrapper.orderByDesc("created_time");
+
+        return baseMapper.selectPage(page,queryWrapper);
     }
 }
