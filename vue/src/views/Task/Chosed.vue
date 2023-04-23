@@ -22,10 +22,9 @@
 
           <el-table :data="tableData" border="stripe" stripe="true" @selection-change="handleSelectionChange">
             <el-table-column type="selection" width="55"></el-table-column>
-            <el-table-column prop="idTask" label="任务ID" width="80"></el-table-column>
-            <el-table-column prop="title" label="任务名" width="140"></el-table-column>
+            <el-table-column prop="name" label="任务名" width="140"></el-table-column>
             <el-table-column prop="taskType" label="任务类型" width="120"></el-table-column>
-            <el-table-column prop="prescription" label="任务描述"></el-table-column>
+            <el-table-column prop="description" label="任务描述"></el-table-column>
             <el-table-column label="操作">
               <template slot-scope="scope">
                 <el-button type="success" @click="handleEdit(scope.row)">编辑<i class="el-icon-edit"></i></el-button>
@@ -103,7 +102,7 @@ export default {
   methods: {
     load(){
       //数据请求
-      request.get("/task/page",{
+      request.get("/selection/show",{
           params:{
             pageNum: this.pageNum,
             pageSize: this.pageSize,

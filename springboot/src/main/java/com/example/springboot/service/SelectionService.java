@@ -33,13 +33,9 @@ public class SelectionService extends ServiceImpl<SelectionMapper, Selection> {
      */
     public IPage<Tasks> getall(Integer pageNum,Integer pageSize, String userId,String name,String taskType) {
         List<String> taskIds = selectionMapper.selectTaskIdsByUserId(userId);
-        List<Tasks> tasks = new ArrayList<>();
-        for (String taskId : taskIds) {
-            tasks.add(tasksMapper.selectTaskInfoByTaskId(taskId));
-        }
-        System.out.println(tasks.toString());
         IPage<Tasks> page = new Page<>(pageNum, pageSize);
         QueryWrapper<Tasks> queryWrapper = new QueryWrapper<>();
+        queryWrapper.in("task_id",taskIds);
         queryWrapper.like(Strings.isNotEmpty(name),"name",name);         //模糊查询,防止为null值但是条件匹配的数据找不到
         queryWrapper.like(Strings.isNotEmpty(taskType),"task_type",taskType);
         queryWrapper.orderByDesc("created_time");

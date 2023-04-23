@@ -24,7 +24,7 @@ public class SelectionController {
     }
 
     //找出用户已选的任务
-    @PostMapping("/show")
+    @GetMapping("/show")
     public IPage<Tasks> showChosed(@RequestParam Integer pageNum,
                                    @RequestParam Integer pageSize,
                                    @RequestParam String userId,

@@ -9,7 +9,7 @@
           @select="handleSelect"
         >
           <el-menu-item index="/index/home">任务广场</el-menu-item>
-          <el-menu-item index="/index/backend">接取任务管理</el-menu-item>
+          <el-menu-item index="/index/chosed">接取任务管理</el-menu-item>
           <el-menu-item index="/index/publish">发布任务管理</el-menu-item>
           <el-menu-item index="/index/user">个人中心</el-menu-item>
         </el-menu>
