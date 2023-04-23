@@ -1,0 +1,148 @@
+<template>
+  <el-container style="height: 100%" direction="vertical">
+      <el-main>
+        <el-row :gutter="40" type="flex" justify="center" v-for="(row,index) in row_data" :key="index">
+          <el-col :span="6" v-for="item in row" :key="item.idTask">
+            <el-card class="card-container" shadow="always" :body-style="{ padding: '20px' }">
+              <el-image src="http://39.104.209.104:8080/taskPics/280ee97a-bc40-4405-a400-0be157701bc820230422220230.jpg" fit="contain" :lazy="true"></el-image>
+              <div style="font-size: 18px; color: black; width: 100%;margin-top:5px; border-top:1px solid black">{{item.name}}</div>
+                <div style="width: 100%;height: 20px;margin-left: 30px;margin-top: 15px;">
+                    <p class="el-icon-pie-chart" style="float: left; margin: 0"></p>
+                    <p style="float: left; font-size: 14px; width: 20%; margin: 0">类型：</p>
+                    <p style="float: left;font-size: 14px;text-align: left;width: 70%; margin: 0;">{{item.taskType}}</p>
+                </div>
+                <div style="width: 100%;height: 40px; margin-left: 30px;margin-top: 10px;">
+                    <p class="el-icon-document" style="float: left; margin-left: 28px; margin: 0"></p>
+                    <p style="float: left; font-size: 14px; width: 20%; margin: 0">描述：</p>
+                    <p style="float: left;font-size: 14px;text-align: left;width: 50%;margin: 0;line-height: 22px;">{{item.description}}</p>
+                </div>
+                <div style=" width: 100%;height: 40px;margin-top: 30px;margin-bottom: 15px;">
+                    <el-button @click="addtowork(item)" round size="medium" :disabled="isDisable(item.chosed)">接取任务</el-button>
+                    <el-button @click="to_try(item.taskRouter)" round size="medium" >立即体验</el-button>
+                </div>
+            </el-card>
+          </el-col>
+        </el-row>
+      </el-main>
+  </el-container>
+</template>
+
+<script>
+import request from '@/utils/request';
+
+export default {
+  name: "HomeView",
+  props: {
+    userId: {
+      type: String,
+      required: true
+    }
+  },  
+  data() {
+    return {
+      userId: this.userId,
+      title: "无",            //展示内容
+      type: "无",
+      prescription: "无",
+      col_data: {},
+      row_data: [],           //存放分割的数据，4个一组
+      chosed_task: {},        //保存选择的任务
+      buttonName: "已接取"    //按钮名
+    };
+  },
+  created(){
+    this.load()
+  },
+  methods: {
+    load(){
+      request.post("/tasks/getAll")
+      .then(res => {
+        this.col_data = res
+        for(var i=0; i<res.length;i+=4){
+          this.row_data.push(res.slice(i,i+4));
+        }
+        //console.log("row_data:",this.row_data);
+      })
+    },
+    to_try(val){
+      if(val == '选项1'){
+        this.$router.push('/cloth')
+      }else if(val == '选项2'){
+        this.$router.push('/food')
+        this.$message.error("暂未开发")
+      }else if(val == '选项3'){
+        this.$router.push('/ele-label')
+      }else if(val == 'label'){
+        this.$router.push('/label')
+      }else{
+        this.$message.error("暂未开发")
+      }
+    },
+    addtowork(item){
+      //console.log("item:",item)
+      this.$confirm('是否选择该任务？','提示',{
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'info'
+      }).then(() =>{
+        this.chosed_task = {
+          userId: this.userId,
+          taskId: item.taskId
+        }
+        request.post("/selection/chose",this.chosed_task).then(res => {
+          if(res){
+            this.$message.success("接取成功")
+          }else{
+            this.$message.error("接取失败")
+          }
+        })
+      }).catch(()=>{
+        this.$message({
+          type: 'info',
+          message: '已取消添加'
+        });
+      });
+    },
+    isDisable(chosed){
+      if(chosed == 1) return true
+      if(chosed == 0) return false
+    }
+  },
+};
+</script>
+
+
+<style scoped>
+.el-main {
+  background-color: #ffffff;
+  color: #333;
+}
+
+.el-row {
+  margin-bottom: 50px;
+  height: 75%;
+}
+.el-col {
+  height: 100%;
+  border-radius: 4px;
+}
+.card-container {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  width: 100%;
+  height: 100%;
+}
+.el-image {
+  height: 200px;
+  width: 100%;
+  background-color: rgb(252, 250, 248);
+}
+
+.p-item{
+  width: 100%;
+  height: 7vh;
+  display: flex;
+  flex-direction: row;
+}
+</style>

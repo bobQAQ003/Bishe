@@ -14,7 +14,7 @@
           <el-menu-item index="/index/user">个人中心</el-menu-item>
         </el-menu>
 
-        <el-main style="margin: 10px">
+        <el-main>
           <router-view :userId="userId"></router-view>
         </el-main>
     </el-container>

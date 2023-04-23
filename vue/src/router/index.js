@@ -7,7 +7,7 @@ Vue.use(VueRouter)
 const routes = [
   {
     path:'/',
-    redirect: '/index/home'
+    redirect: '/login'
   },
   {
     path: '/index',
@@ -15,10 +15,10 @@ const routes = [
     component: Index,
     redirect: 'index/home',
     children:[
-      {path: '/index/home',component: () => import('../views/HomeView.vue')},
+      {path: '/index/home',component: () => import('@/views/Home/HomeView.vue')},
       {path: '/index/user',component: () => import('../views/UserView.vue')},
       {path: '/index/backend',component: () => import('../views/BackEndView.vue')},
-      {path: '/index/publish',component: () => import('../views/PublishView.vue')},
+      {path: '/index/publish',component: () => import('@/views/Task/PublishView.vue')},
     ]
   },
   {

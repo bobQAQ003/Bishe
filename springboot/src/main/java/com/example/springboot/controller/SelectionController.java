@@ -1,0 +1,36 @@
+package com.example.springboot.controller;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.example.springboot.entity.Selection;
+import com.example.springboot.entity.Tasks;
+import com.example.springboot.service.SelectionService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/selection")
+public class SelectionController {
+
+    @Autowired
+    private SelectionService selectionService;
+
+    //选择任务，并保存至selection表中
+    @PostMapping("/chose")
+    public boolean choseTask(@RequestBody Selection selection){
+
+        return selectionService.save(selection);
+    }
+
+    //找出用户已选的任务
+    @PostMapping("/show")
+    public IPage<Tasks> showChosed(@RequestParam Integer pageNum,
+                                   @RequestParam Integer pageSize,
+                                   @RequestParam String userId,
+                                   @RequestParam (defaultValue = "")String name,
+                                   @RequestParam (defaultValue = "")String taskType){
+
+        return selectionService.getall(pageNum,pageSize,userId,name,taskType);
+    }
+}

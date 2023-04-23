@@ -101,7 +101,7 @@ import request from "@/utils/request";
 import axios from 'axios';
 
 export default {
-  name: "backendView",
+  name: "publishView",
   props: {
     userId: {
       type: String,

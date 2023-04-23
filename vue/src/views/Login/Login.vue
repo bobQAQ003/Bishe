@@ -88,7 +88,7 @@ export default {
               localStorage.setItem("userId", response.userId)
               // 触发一个事件，将用户ID传递给父组件
               this.$emit("login-success", response.userId)
-              this.$router.push("/");
+              this.$router.push("/index/home");
               this.resetForm("loginForm")
             }
             break;
