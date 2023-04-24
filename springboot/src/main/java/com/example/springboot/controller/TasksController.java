@@ -27,10 +27,11 @@ public class TasksController {
         return tasksService.list();
     }
 
+
     //获取所有的任务-任务广场
     @PostMapping("/getAll")
-    public JSONArray getAll(){
-        return tasksService.getAll();
+    public JSONArray all(){
+        return tasksService.getTasksToshow();
     }
 
     //保存当前用户发布任务的信息,包括任务图片
