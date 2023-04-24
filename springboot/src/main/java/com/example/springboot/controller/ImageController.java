@@ -17,7 +17,7 @@ public class ImageController {
     private ImageService imageService;
 
 
-    //上传图片到服务器
+    //发布时的图片上传到服务器
     @PostMapping("/imgUpload")
     public JSONArray getImgUrl(@RequestParam MultipartFile[] imgFile){
         return imageService.getImgUrl(imgFile);

@@ -1,17 +1,32 @@
 package com.example.springboot.service;
 
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.springboot.entity.Tasks;
+import com.example.springboot.mapper.ImageMapper;
+import com.example.springboot.mapper.TaskImageMapper;
 import com.example.springboot.mapper.TasksMapper;
 import org.apache.logging.log4j.util.Strings;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.List;
+
 @Service
 public class TasksService extends ServiceImpl<TasksMapper, Tasks>{
+
+    @Resource
+    private TaskImageMapper taskImageMapper;
+
+    @Resource
+    private ImageMapper imageMapper;
 
     /**
      * @description admin获取所有用户发布任务信息
@@ -43,7 +58,6 @@ public class TasksService extends ServiceImpl<TasksMapper, Tasks>{
      * @return IPage<Tasks>
      * @time 2023/4/22 20:05
      */
-
     public IPage<Tasks> getPublicTasks(Integer pageNum, Integer pageSize, String name, String taskType, String userId) {
 
         IPage<Tasks> page = new Page<>(pageNum, pageSize);
@@ -54,5 +68,29 @@ public class TasksService extends ServiceImpl<TasksMapper, Tasks>{
         queryWrapper.orderByDesc("created_time");
 
         return baseMapper.selectPage(page,queryWrapper);
+    }
+
+    /**
+     * @description 获取“任务广场”展示的任务信息，同时获取一张图片作为封面
+     * @return JSONArray
+     * @time 2023/4/24 20:26
+     */
+    public JSONArray getAll(){
+        //获得所有的任务
+        List<Tasks> tasks = baseMapper.selectList(null);
+        //转为json数组
+        JSONArray jsonArray = JSONArray.parseArray(JSON.toJSONString(tasks));
+
+        for (int i = 0; i < jsonArray.size(); i++) {
+            //取出每一个json对象
+            JSONObject jsonObject = jsonArray.getJSONObject(i);
+            //拿到taskId，通过taskId完成多表联查，找到图片url
+            String taskId = jsonObject.getString("taskId");
+            String imageId = taskImageMapper.selectImageIdByTaskId(taskId);
+            String url = imageMapper.selectUrlByImageId(imageId);
+            //为这个json对象添加新的字段url
+            jsonObject.put("url",url);
+        }
+        return jsonArray;
     }
 }

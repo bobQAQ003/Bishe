@@ -134,28 +134,6 @@ export default {
       this.form = row
       this.dialogFormVisible =true
     },
-    //删除（逻辑删除）
-    handleDelete(row){
-      this.$confirm('是否删除该条记录?','提示',{
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }).then(() => {
-        row.chosed=0
-        this.delTask = row
-        request.post("/task/chosed",this.delTask).then(res => {
-          if(res){
-            this.$message.success("删除成功")
-            this.load()
-          }else{
-            this.$message.error("删除失败")
-            this.load()
-          }
-        })
-      }).catch(() => {
-          this.$message.info("已取消删除")
-      })
-    },
     //批量删除
     handleSelectionChange(val){
       console.log(val)

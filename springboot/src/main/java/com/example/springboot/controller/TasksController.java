@@ -1,5 +1,7 @@
 package com.example.springboot.controller;
 
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.example.springboot.entity.Tasks;
 import com.example.springboot.service.TaskImageService;
@@ -20,13 +22,18 @@ public class TasksController {
     @Autowired
     private TaskImageService taskImageService;
 
-    //获取所有的任务-任务广场
-    @PostMapping("/getAll")
-    public List<Tasks> getAll(){
+    @PostMapping("")
+    public List<Tasks> allTasks(){
         return tasksService.list();
     }
 
-    //保存当前用户发布任务的信息
+    //获取所有的任务-任务广场
+    @PostMapping("/getAll")
+    public JSONArray getAll(){
+        return tasksService.getAll();
+    }
+
+    //保存当前用户发布任务的信息,包括任务图片
     @PostMapping("/savePublic")
     public boolean savePublicTask(@RequestBody SaveRequest saveRequest){
         System.out.println("tasks: "+ saveRequest.getTasks().toString());

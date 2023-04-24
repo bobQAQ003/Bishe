@@ -4,7 +4,7 @@
         <el-row :gutter="40" type="flex" justify="center" v-for="(row,index) in row_data" :key="index">
           <el-col :span="6" v-for="item in row" :key="item.idTask">
             <el-card class="card-container" shadow="always" :body-style="{ padding: '20px' }">
-              <el-image src="http://39.104.209.104:8080/taskPics/280ee97a-bc40-4405-a400-0be157701bc820230422220230.jpg" fit="contain" :lazy="true"></el-image>
+              <el-image :src="item.url" fit="contain" :lazy="true"></el-image>
               <div style="font-size: 18px; color: black; width: 100%;margin-top:5px; border-top:1px solid black">{{item.name}}</div>
                 <div style="width: 100%;height: 20px;margin-left: 30px;margin-top: 15px;">
                     <p class="el-icon-pie-chart" style="float: left; margin: 0"></p>
@@ -58,12 +58,12 @@ export default {
     load(){
       request.post("/tasks/getAll")
       .then(res => {
-        this.col_data = res
         for(var i=0; i<res.length;i+=4){
           this.row_data.push(res.slice(i,i+4));
         }
-        //console.log("row_data:",this.row_data);
-        console.log();
+        console.log(this.row_data);
+      }).catch(error =>{
+        console.log(error);
       })
     },
     to_try(val){
