@@ -81,6 +81,7 @@ export default {
           case "success":
             this.$message.success("登录成功");
             if(this.loginForm.username == "admin"){
+              localStorage.setItem("userId", response.userId)
               this.$router.push("/admin");
               this.resetForm("loginForm");
             }else{

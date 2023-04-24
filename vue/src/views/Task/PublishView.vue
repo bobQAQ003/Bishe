@@ -110,7 +110,7 @@ export default {
   },  
   data() {
     return {
-      userId: this.userId,
+      userId: null,
       tableData: [
         //表格数据
         {
@@ -152,6 +152,7 @@ export default {
     };
   },
   created(){
+    this.userId = localStorage.getItem("userId")
     this.load()
   },
   methods: {

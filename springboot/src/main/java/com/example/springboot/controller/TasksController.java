@@ -26,7 +26,7 @@ public class TasksController {
         return tasksService.list();
     }
 
-    //保存发布任务的信息
+    //保存当前用户发布任务的信息
     @PostMapping("/savePublic")
     public boolean savePublicTask(@RequestBody SaveRequest saveRequest){
         System.out.println("tasks: "+ saveRequest.getTasks().toString());

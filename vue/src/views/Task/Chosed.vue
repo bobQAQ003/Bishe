@@ -81,7 +81,7 @@ export default {
   },  
   data() {
     return {
-        userId: this.userId,
+        userId: null,
         tableData: [],              //表格数据
         total: 0,                   //数据总条数
         pageNum: 0,                 //当前页码 0表示第一页
@@ -97,6 +97,7 @@ export default {
   },
   created(){
     //请求分页查询数据
+    this.userId = localStorage.getItem("userId")
     this.load()
   },
   methods: {

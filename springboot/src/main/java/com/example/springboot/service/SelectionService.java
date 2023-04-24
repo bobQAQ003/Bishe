@@ -1,5 +1,6 @@
 package com.example.springboot.service;
 
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -12,7 +13,6 @@ import org.apache.logging.log4j.util.Strings;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
 import java.util.List;
 
 
@@ -21,7 +21,6 @@ public class SelectionService extends ServiceImpl<SelectionMapper, Selection> {
 
     @Resource
     private TasksMapper tasksMapper;
-
     @Resource
     private SelectionMapper selectionMapper;
 
@@ -42,4 +41,28 @@ public class SelectionService extends ServiceImpl<SelectionMapper, Selection> {
 
         return tasksMapper.selectPage(page,queryWrapper);
     }
+
+    /**
+     * @description 用户接取任务的判断和保存
+     * @param[1] selection
+     * @return JSONObject  error-执行中出现问题; exists-任务已接取; success-接取成功
+     * @time 2023/4/24 15:43
+     */
+    public JSONObject saveChose(Selection selection) {
+        QueryWrapper<Selection> selectionWrapper = new QueryWrapper<>();
+        selectionWrapper.eq("user_id",selection.getUserId());
+        selectionWrapper.eq("task_id",selection.getTaskId());
+        String msg = "error";
+        if (selectionMapper.selectCount(selectionWrapper) > 0){
+            msg = "exists";
+        }else if (selectionMapper.selectCount(selectionWrapper) == 0){
+            msg = "success";
+            selectionMapper.insert(selection);
+        }
+
+        JSONObject res = new JSONObject();
+        res.put("msg",msg);
+        return res;
+    }
+
 }

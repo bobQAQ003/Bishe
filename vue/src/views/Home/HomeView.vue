@@ -33,14 +33,14 @@ import request from '@/utils/request';
 export default {
   name: "HomeView",
   props: {
-    userId: {
+    userIdParent: {
       type: String,
       required: true
     }
   },  
   data() {
     return {
-      userId: this.userId,
+      userId: null,
       title: "无",            //展示内容
       type: "无",
       prescription: "无",
@@ -51,6 +51,7 @@ export default {
     };
   },
   created(){
+    this.userId = localStorage.getItem("userId")
     this.load()
   },
   methods: {
@@ -62,6 +63,7 @@ export default {
           this.row_data.push(res.slice(i,i+4));
         }
         //console.log("row_data:",this.row_data);
+        console.log();
       })
     },
     to_try(val){
@@ -90,11 +92,15 @@ export default {
           taskId: item.taskId
         }
         request.post("/selection/chose",this.chosed_task).then(res => {
-          if(res){
+          if(res.msg == "success"){
             this.$message.success("接取成功")
-          }else{
-            this.$message.error("接取失败")
+          }else if(res.msg == "exists"){
+            this.$message.error("任务已接取")
+          }else if(res.msg == "error"){
+            this.$message.error("保存中发生错误")
           }
+        }).catch(error => {
+          this.$message.error("未知错误")
         })
       }).catch(()=>{
         this.$message({

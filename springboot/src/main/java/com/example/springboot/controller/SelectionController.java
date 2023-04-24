@@ -1,5 +1,6 @@
 package com.example.springboot.controller;
 
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.example.springboot.entity.Selection;
 import com.example.springboot.entity.Tasks;
@@ -18,12 +19,12 @@ public class SelectionController {
 
     //选择任务，并保存至selection表中
     @PostMapping("/chose")
-    public boolean choseTask(@RequestBody Selection selection){
+    public JSONObject choseTask(@RequestBody Selection selection){
 
-        return selectionService.save(selection);
+        return selectionService.saveChose(selection);
     }
 
-    //找出用户已选的任务
+    //找出该用户已选的任务
     @GetMapping("/show")
     public IPage<Tasks> showChosed(@RequestParam Integer pageNum,
                                    @RequestParam Integer pageSize,
