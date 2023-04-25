@@ -70,29 +70,6 @@ public class TasksService extends ServiceImpl<TasksMapper, Tasks>{
         return baseMapper.selectPage(page,queryWrapper);
     }
 
-    /**
-     * @description 获取“任务广场”展示的任务信息，同时获取一张图片作为封面
-     * @return JSONArray
-     * @time 2023/4/24 20:26
-     */
-    public JSONArray getAll(){
-        //获得所有的任务
-        List<Tasks> tasks = baseMapper.selectList(null);
-        //转为json数组
-        JSONArray jsonArray = JSONArray.parseArray(JSON.toJSONString(tasks));
-
-        for (int i = 0; i < jsonArray.size(); i++) {
-            //取出每一个json对象
-            JSONObject jsonObject = jsonArray.getJSONObject(i);
-            //拿到taskId，通过taskId完成多表联查，找到图片url
-            String taskId = jsonObject.getString("taskId");
-            String imageId = taskImageMapper.selectImageIdByTaskId(taskId);
-            String url = imageMapper.selectUrlByImageId(imageId);
-            //为这个json对象添加新的字段url
-            jsonObject.put("url",url);
-        }
-        return jsonArray;
-    }
 
     public JSONArray getTasksToshow(){
         //获得所有的任务
@@ -112,13 +89,11 @@ public class TasksService extends ServiceImpl<TasksMapper, Tasks>{
             QueryWrapper<Image> imageWrapper = new QueryWrapper<>();
             imageWrapper.in("image_id",imageIds);
             //查询到的image信息
-            List<Image> images = imageMapper.selectList(imageWrapper);
-            //保存所有url
-            JSONArray urls = new JSONArray();
-            for (Image img : images) {
-                urls.add(img.getUrl());
-            }
-            jsonObject.put("urls",urls);
+            List<Image> imgs = imageMapper.selectList(imageWrapper);
+            //保存所有图片信息
+            JSONArray images = new JSONArray();
+            images.addAll(imgs);
+            jsonObject.put("images",images);
         }
 
         return jsonArray;

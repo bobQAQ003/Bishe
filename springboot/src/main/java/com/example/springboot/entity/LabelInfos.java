@@ -13,7 +13,7 @@ public class LabelInfos {
     private String idInfo;
 
     @TableField(value = "id_img")
-    private Integer idImg;
+    private String idImg;
 
     @TableField(value = "text")
     private String text;

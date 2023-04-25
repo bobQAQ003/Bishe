@@ -93,6 +93,7 @@
 <script>
 import AILabel from "ailabel";
 import request from '@/utils/request';
+import axios from 'axios';
 
 export default{
   name: "AILabel",
@@ -112,27 +113,27 @@ export default{
       btnFlag: false,
       fullscreenLoading: false,
       imgList:[
-        {
-          id: 0,
-          src: require("../assets/images/bg.jpg"),
-          width: 1920,
-          height: 1080,
-          zoom: 2500,
-        },
-        {
-          id: 1,
-          src: require("../assets/images/bg2.jpg"),
-          width: 1920,
-          height: 1080,
-          zoom: 2500,
-        },
-        {
-          id: 2,
-          src: require("../assets/images/bg3.jpg"),
-          width: 1920,
-          height: 1080,
-          zoom: 2500,
-        },
+        // {
+        //   id: 0,
+        //   src: require("../assets/images/bg.jpg"),
+        //   width: 1920,
+        //   height: 1080,
+        //   zoom: 2500,
+        // },
+        // {
+        //   id: 1,
+        //   src: require("../assets/images/bg2.jpg"),
+        //   width: 1920,
+        //   height: 1080,
+        //   zoom: 2500,
+        // },
+        // {
+        //   id: 2,
+        //   src: require("../assets/images/bg3.jpg"),
+        //   width: 1920,
+        //   height: 1080,
+        //   zoom: 2500,
+        // },
       ],
       formLabelAlign: {
         input: "author",              //标签名
@@ -143,10 +144,45 @@ export default{
       },
     }
   },
-  mounted(){
+  async created(){
+    let images = this.$route.query.images;
+    for (let i = 0; i < images.length; i++) {
+      try{
+        const url = await this.urlToBase64(images[i].url)
+        let data = {
+          id: images[i].imageId,
+          width: 1920,
+          height: 1080,
+          zoom: 2500,
+          src: url
+        }
+        this.imgList.push(data)
+      }catch(error){
+        console.log("error",error);
+      }
+    }
+    console.log("imageList",this.imgList);
     this.initMap()
   },
   methods:{
+    async urlToBase64(url){
+      try{
+        const response = await fetch(url);
+        const data = await response.blob();
+        const reader = new FileReader();
+        reader.readAsDataURL(data);
+        return new Promise((resolve, reject) => {
+          reader.onloadend = () => {
+            resolve(reader.result);
+          };
+          reader.onerror = (error) => {
+            reject(error);
+          };
+        });
+      }catch(error){
+        console.log("error",error);
+      }
+    },
     //返回
     goBack() {
       this.$confirm("是否返回", "提示", {
@@ -416,7 +452,7 @@ export default{
         let obj = allText[index]
         let data = {
           idInfo: feature.id,
-          idImg: this.imglistInedx,
+          idImg: this.imgList[index].id,
           text: obj.textInfo.text,
           x: feature.shape.x,
           y: feature.shape.y,
@@ -503,6 +539,7 @@ export default{
       this.saveImg()
     },
 
+    //
     async saveImg(){
       const blob = await this.gMap.exportLayersToImage(
         { x: 0, y: 0, width: 1920, height: 1080 },
@@ -514,7 +551,7 @@ export default{
       .then(response1 => {
 
         let labelPics={
-          idImg: this.imglistInedx,
+          idImg: this.imgList[this.imglistInedx].id,
           width: this.imgList[this.imglistInedx].width,
           height: this.imgList[this.imglistInedx].height,
           labelNum: this.gFirstFeatureLayer.getAllFeatures().length,
@@ -536,17 +573,6 @@ export default{
         console.log("error:",error);
         this.fullscreenLoading = false
       })
-
-      // try{
-      //   const firstResponse = await axios.post('/labeling', formData);
-      //   this.imgUrl = firstResponse.imgUrl; // 获得第一次POST请求的数据
-      //   this.getFeatures()
-
-      //   const secondResponse = await axios.post('/api/second', this.res); // 发送第二次POST请求
-      //   const secondResponseData = secondResponse.data; // 获得第二次POST请求的数据
-      // }catch(error){
-      //   this.$message.success("传输失败")
-      // }
     },
 
     /**

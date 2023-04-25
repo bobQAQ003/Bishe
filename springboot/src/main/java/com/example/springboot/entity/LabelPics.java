@@ -11,7 +11,7 @@ import lombok.Data;
 public class LabelPics {
 
     @TableId(value = "id_img")
-    private Integer idImg;
+    private String idImg;
 
     @TableField(value = "width")
     private Double width;

@@ -4,7 +4,7 @@
         <el-row :gutter="40" type="flex" justify="center" v-for="(row,index) in row_data" :key="index">
           <el-col :span="6" v-for="item in row" :key="item.idTask">
             <el-card class="card-container" shadow="always" :body-style="{ padding: '20px' }">
-              <el-image :src="item.urls[0]" fit="contain" :lazy="true"></el-image>
+              <el-image :src="item.images[0].url" fit="contain" :lazy="true"></el-image>
               <div style="font-size: 18px; color: black; width: 100%;margin-top:5px; border-top:1px solid black">{{item.name}}</div>
                 <div style="width: 100%;height: 20px;margin-left: 30px;margin-top: 15px;">
                     <p class="el-icon-pie-chart" style="float: left; margin: 0"></p>
@@ -75,7 +75,9 @@ export default {
       }else if(item.taskRouter == '选项3'){
         this.$router.push({
           path: '/ele-label',
-          params: item.urls
+          query:{
+            images:item.images
+          }
         })
       }else if(item.taskRouter == 'label'){
         this.$router.push('/label')

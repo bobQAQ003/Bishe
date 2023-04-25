@@ -30,7 +30,7 @@ public class TasksController {
 
     //获取所有的任务-任务广场
     @PostMapping("/getAll")
-    public JSONArray all(){
+    public JSONArray getAll(){
         return tasksService.getTasksToshow();
     }
 
