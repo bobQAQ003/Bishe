@@ -24,12 +24,6 @@
                 <el-button type="danger" @click="delBatch"
                 >批量删除 <i class="el-icon-remove-outline"></i
                 ></el-button>
-                <el-button type="primary"
-                >导入 <i class="el-icon-upload2"></i
-                ></el-button>
-                <el-button type="primary"
-                >导出 <i class="el-icon-download"></i
-                ></el-button>
             </div>
 
 
@@ -43,14 +37,6 @@
                     <el-button type="success" @click="handleEdit(scope.row)">编辑<i class="el-icon-edit"></i></el-button>
                     <el-button type="danger" @click="handleDelete(scope.row.userId)">删除<i class="el-icon-remove-outline"></i></el-button>
                 </template>
-                </el-table-column>
-                <el-table-column label="评分">
-                <el-rate
-                    v-model="value"
-                    show-score
-                    text-color="#ff9900"
-                    score-template="{value}">
-                </el-rate>
                 </el-table-column>
             </el-table>
 

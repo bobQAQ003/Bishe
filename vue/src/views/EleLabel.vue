@@ -1,6 +1,6 @@
 <template>
   <el-container class="global" direction="vertical">
-    <el-page-header @back="goBack" content="家电标注"></el-page-header>
+    <el-page-header @back="goBack" content="标注工作"></el-page-header>
     <el-main>
       <el-row >
         <el-col>
@@ -67,7 +67,11 @@
           <div>
             <el-form :model="formLabelAlign" :rules="rules" label-width="110px" label-position="left">
                 <el-form-item label="标注文字：">
-                  <el-input v-model="formLabelAlign.input" placeholder="Please input" clearable  />
+                  <!-- <el-input v-model="formLabelAlign.input" placeholder="Please input" clearable  /> -->
+                    <el-radio-group v-model="formLabelAlign.input">
+                      <el-radio label="dog"></el-radio>
+                      <el-radio label="no"></el-radio>
+                    </el-radio-group>
                 </el-form-item>
                 <el-form-item  label="绘制线：">
                   <el-color-picker v-model="formLabelAlign.bordercolor" show-alpha />
@@ -83,6 +87,21 @@
                 </el-form-item>
             </el-form>
           </div>
+          <div style="text-align:center">
+            <el-button type="success" size="default" v-if="btnVisible" @click="endBtn">结束</el-button>
+          </div>
+          
+          <el-dialog
+            title="提示"
+            :visible.sync="dialogVisible"
+            width="30%"
+            :before-close="handleClose">
+            <span>标注准确率为100%</span>
+            <span slot="footer" class="dialog-footer">
+              <el-button type="primary" @click="dialogVisible = false">返回主界面</el-button>
+            </span>
+          </el-dialog>
+
         </el-col>
       </el-row>
 
@@ -136,12 +155,14 @@ export default{
         // },
       ],
       formLabelAlign: {
-        input: "author",              //标签名
+        input: "dog",              //标签名
         bordercolor: "#00f",          //标注框颜色
         fontColor: "#0f0",            //字体颜色
         fontbgColor: "#F4A460",       //字体背景色
         fontborderColor: "#D2691E",   //字体边框色
       },
+      btnVisible: false,
+      dialogVisible: false,
     }
   },
   async created(){
@@ -185,7 +206,7 @@ export default{
     },
     //返回
     goBack() {
-      this.$confirm("是否返回", "提示", {
+      this.$confirm("未完成前返回将无法获得积分", "提示", {
         confirmButtonText: "确定",
         cancelButtonText: "取消",
         type: "info",
@@ -205,6 +226,9 @@ export default{
           this.imglistInedx += 1;
           this.btnFlag=false
           this.switchImage(this.imgList[this.imglistInedx]);
+        }else{
+          this.$message.info("已经是最后一张了")
+          this.btnVisible = true
         }       
       }
     },
@@ -518,12 +542,13 @@ export default{
      * @method  保存标注信息
      */
     saveLabelInfos(){
-      this.fullscreenLoading = true
+      
       const allFeatures = this.gFirstFeatureLayer.getAllFeatures();
       const allText = this.gFirstTextLayer.getAllTexts();
       this.extractData(allFeatures,allText)
       if(this.labelInfos.length == 0){
         this.$message.error("暂无标注信息")
+        this.fullscreenLoading = false
         return
       }
       request.post("/labelInfo/saveInfos",this.labelInfos).then(response =>{
@@ -588,6 +613,10 @@ export default{
         this.gMap.refresh(); // 刷新map
       }
     },
+
+    endBtn(){
+      this.dialogVisible = true
+    }
   },
 }
 
@@ -638,5 +667,6 @@ export default{
 
 .el-form-item{
   margin-left: 20px;
+  width: 300px;
 }
 </style>

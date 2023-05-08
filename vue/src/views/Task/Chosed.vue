@@ -27,17 +27,9 @@
             <el-table-column prop="description" label="任务描述"></el-table-column>
             <el-table-column label="操作">
               <template slot-scope="scope">
-                <el-button type="success" @click="handleEdit(scope.row)">编辑<i class="el-icon-edit"></i></el-button>
+                <el-button type="success" @click="handleEdit(scope.row)">进入工作<i class="el-icon-edit"></i></el-button>
                 <el-button type="danger" @click="handleDelete(scope.row)">删除<i class="el-icon-remove-outline"></i></el-button>
               </template>
-            </el-table-column>
-            <el-table-column label="评分">
-              <el-rate
-                v-model="value"
-                show-score
-                text-color="#ff9900"
-                score-template="{value}">
-              </el-rate>
             </el-table-column>
           </el-table>
 
@@ -92,7 +84,6 @@ export default {
         form:{},                    //表单内容存储
         multipleSelection: [],      //多选框选中的内容
         delTask: {},                //逻辑删除的任务
-        value: this.value
     };
   },
   created(){

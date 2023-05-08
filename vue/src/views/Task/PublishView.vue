@@ -11,7 +11,7 @@
 
         <div style="margin: 10px">
           <el-button type="primary" @click="taskAdd">新增 <i class="el-icon-circle-plus-outline"></i></el-button>
-          <el-button type="danger" @click="delBatch">批量删除 <i class="el-icon-remove-outline"></i></el-button>
+          <!-- <el-button type="danger" @click="delBatch">批量删除 <i class="el-icon-remove-outline"></i></el-button> -->
         </div>
 
         <el-dialog title="新添任务信息" :visible.sync="dialogFormVisible" destroy-on-close="true" width="40%" :before-close="handleClose">
@@ -57,26 +57,24 @@
 
         <el-table :data="tableData" border="stripe" stripe="true" @selection-change="handleSelectionChange" >
           <el-table-column type="selection" width="55"></el-table-column>
-          <el-table-column prop="taskId" label="任务ID" width="150" ></el-table-column>
+          <!-- s<el-table-column prop="taskId" label="任务ID" width="150" ></el-table-column> -->
           <el-table-column prop="name" label="任务名" width="140" ></el-table-column>
           <el-table-column prop="taskType" label="任务类型" width="120" ></el-table-column>
           <el-table-column prop="description" label="任务描述" ></el-table-column>
           <el-table-column label="操作">
             <template slot-scope="scope">
-              <el-button type="success" @click="handleEdit(scope.row)">查看情况<i class="el-icon-edit"></i></el-button>
+              <el-button type="success" @click="handleShow">查看情况<i class="el-icon-edit"></i></el-button>
               <el-button type="danger" @click="handleDelete(scope.row)">删除<i class="el-icon-remove-outline"></i></el-button>
             </template>
           </el-table-column>
-          <el-table-column label="评分">
-            <el-rate
-              v-model="ratevalue"
-              show-score
-              text-color="#ff9900"
-              score-template="{value}"
-            >
-            </el-rate>
-          </el-table-column>
         </el-table>
+
+        <el-dialog title="标注情况" :visible.sync="dialogTableVisible">
+          <el-table :data="gridData">
+            <el-table-column property="id" label="编号" width="150"></el-table-column>
+            <el-table-column property="result" label="预期结果"></el-table-column>
+          </el-table>
+        </el-dialog>
 
         <div style="padding: 10px">
           <el-pagination
@@ -122,7 +120,6 @@ export default {
       total: 0,                   //数据总条数
       pageNum: 0,                 //当前页码 0表示第一页
       pageSize: 5,                //每页展示条数
-      ratevalue: 1.9,
       dialogFormVisible: false,         //新添表格是否展示,
       fullscreenLoading: false,         //屏幕锁定
       taskForm: {},                     //新建任务的表单
@@ -148,7 +145,21 @@ export default {
       fileList: [],                     //上传的任务图片列表
       imgFormData: null,                //存储的图片
       imgInfos:[],
-      imgUploadSuccess: false       //上传图片是否成功
+      imgUploadSuccess: false,       //上传图片是否成功
+      gridData: [{
+          id: '1682838739666',
+          result: 'cat'
+        }, {
+          id: '1682838835143',
+          result: 'cat'
+        }, {
+          id: '1682839174772',
+          result: 'cat'
+        }, {
+          id: '1682839365448',
+          result: 'cat'
+        }],
+      dialogTableVisible: false,
     };
   },
   created(){
@@ -249,7 +260,7 @@ export default {
 
     //在保存发布任务前
     beforeSave(taskId){
-      this.beforeUpload()
+      //this.beforeUpload()
       let taskImg = []
       this.imgInfos.forEach(item =>{
         console.log(item);
@@ -264,6 +275,7 @@ export default {
 
     //保存发布的任务
     save(){
+      console.log("save前的fileList",this.fileList);
       if(!this.imgUploadSuccess){
         this.$message.error("暂未上传图片或上传图片失败")
         return
@@ -313,6 +325,10 @@ export default {
         this.taskForm = {}
         this.load()
       })
+    },
+
+    handleShow(){
+      this.dialogTableVisible = true
     },
 
     //对话框关闭前

@@ -28,4 +28,13 @@ public class Tasks {
     @TableField(value = "task_router")
     private String taskRouter;
 
+    @TableField(value = "credits")
+    private Integer credits;
+
+    @TableField(value = "demand")
+    private Double demand;
+
+    @TableField(value = "expect")
+    private String expect;
+
 }

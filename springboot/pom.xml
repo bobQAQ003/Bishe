@@ -60,7 +60,7 @@
         </dependency>
         <!--跨域上传文件-->
         <dependency>
-            <groupId>com.sun.jersey</groupId>
+            <groupId>com.sun. </groupId>
             <artifactId>jersey-core</artifactId>
             <version>1.18.1</version>
         </dependency>

@@ -44,14 +44,6 @@
                     <el-button type="danger" @click="handleDelete(scope.row.taskId)">删除<i class="el-icon-remove-outline"></i></el-button>
                 </template>
                 </el-table-column>
-                <el-table-column label="评分">
-                <el-rate
-                    v-model="value"
-                    show-score
-                    text-color="#ff9900"
-                    score-template="{value}">
-                </el-rate>
-                </el-table-column>
             </el-table>
 
             <div style="padding: 10px">
