@@ -27,7 +27,7 @@
             <el-table-column prop="description" label="任务描述"></el-table-column>
             <el-table-column label="操作">
               <template slot-scope="scope">
-                <el-button type="success" @click="handleEdit(scope.row)">进入工作<i class="el-icon-edit"></i></el-button>
+                <el-button type="success" @click="handleWork(scope.row)">进入工作<i class="el-icon-edit"></i></el-button>
                 <el-button type="danger" @click="handleDelete(scope.row)">删除<i class="el-icon-remove-outline"></i></el-button>
               </template>
             </el-table-column>
@@ -126,11 +126,26 @@ export default {
       this.pageNum = pageNum
       this.load()
     },
-    //编辑操作
-    handleEdit(row){
+    //进入工作操作
+    handleWork(row){
       this.form = row
-      this.dialogFormVisible =true
-    },
-  },
-};
+      this.$message.info('testing')
+      request.get("/selection/work",{
+        params:{
+          taskId: row.taskId
+        }
+      }).then(res => {
+        this.$router.push({
+          path: '/ele-label',
+          query:{
+            infos:res
+          }
+        })
+      }).catch(err =>{
+        console.log("workInfoError",err);
+        this.$message.error("网络错误")
+      })
+    }
+  }
+}
 </script>

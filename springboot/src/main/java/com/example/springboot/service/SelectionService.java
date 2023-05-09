@@ -1,13 +1,18 @@
 package com.example.springboot.service;
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.example.springboot.entity.Image;
 import com.example.springboot.entity.Selection;
 import com.example.springboot.entity.Tasks;
+import com.example.springboot.mapper.ImageMapper;
 import com.example.springboot.mapper.SelectionMapper;
+import com.example.springboot.mapper.TaskImageMapper;
 import com.example.springboot.mapper.TasksMapper;
 import org.apache.logging.log4j.util.Strings;
 import org.springframework.stereotype.Service;
@@ -23,6 +28,12 @@ public class SelectionService extends ServiceImpl<SelectionMapper, Selection> {
     private TasksMapper tasksMapper;
     @Resource
     private SelectionMapper selectionMapper;
+
+    @Resource
+    private TaskImageMapper taskImageMapper;
+
+    @Resource
+    private ImageMapper imageMapper;
 
     /**
      * @description 查询用户已选择的任务
@@ -65,4 +76,34 @@ public class SelectionService extends ServiceImpl<SelectionMapper, Selection> {
         return res;
     }
 
+    /**
+     * @description 获取一条工作任务的信息
+     * @param[1] taskId
+     * @return JSONArray
+     * @time 2023/5/9 21:05
+     */
+    public JSONObject getWorkInfo(String taskId) {
+
+        //找到该任务信息
+        Tasks tasks = tasksMapper.selectById(taskId);
+        //转为json对象
+        JSONObject taskJson = (JSONObject) JSONObject.toJSON(tasks);
+
+        //通过taskId找到所有的图片id
+        List<String> imageIds = taskImageMapper.selectImageIdsByTaskId(taskId);
+
+        //queryWrapper批量查询出图片所有信息
+        QueryWrapper<Image> imageWrapper = new QueryWrapper<>();
+        imageWrapper.in("image_id",imageIds);
+
+        //查询到的image信息
+        List<Image> imgs = imageMapper.selectList(imageWrapper);
+
+        //保存所有图片信息
+        JSONArray images = new JSONArray();
+        images.addAll(imgs);
+        taskJson.put("images",images);
+
+        return taskJson;
+    }
 }

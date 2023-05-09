@@ -69,7 +69,7 @@
                 <el-form-item label="标注文字：">
                   <!-- <el-input v-model="formLabelAlign.input" placeholder="Please input" clearable  /> -->
                     <el-radio-group v-model="formLabelAlign.input">
-                      <el-radio label="dog"></el-radio>
+                      <el-radio :label="this.expect"></el-radio>
                       <el-radio label="no"></el-radio>
                     </el-radio-group>
                 </el-form-item>
@@ -131,6 +131,7 @@ export default{
       imglistInedx: 0,
       btnFlag: false,
       fullscreenLoading: false,
+      expect: "",
       imgList:[
         // {
         //   id: 0,
@@ -166,7 +167,8 @@ export default{
     }
   },
   async created(){
-    let images = this.$route.query.images;
+    let images = this.$route.query.infos.images;
+    this.expect = this.$route.query.infos.expect;
     for (let i = 0; i < images.length; i++) {
       try{
         const url = await this.urlToBase64(images[i].url)
@@ -186,6 +188,7 @@ export default{
     this.initMap()
   },
   methods:{
+    //图片url转base64
     async urlToBase64(url){
       try{
         const response = await fetch(url);

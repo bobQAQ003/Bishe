@@ -1,5 +1,6 @@
 package com.example.springboot.controller;
 
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.example.springboot.entity.Selection;
@@ -33,5 +34,12 @@ public class SelectionController {
                                    @RequestParam (defaultValue = "")String taskType){
 
         return selectionService.getall(pageNum,pageSize,userId,name,taskType);
+    }
+
+    //获取任务信息，用于任务工作
+    @GetMapping("/work")
+    public JSONObject getWorkInfo(@RequestParam String taskId){
+
+        return selectionService.getWorkInfo(taskId);
     }
 }
