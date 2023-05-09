@@ -56,14 +56,18 @@ export default {
   },
   methods: {
     load(){
-      request.post("/tasks/getAll")
+      request.get("/tasks/taskAssign",{
+        params:{
+          userId: this.userId
+        }
+      })
       .then(res => {
         for(var i=0; i<res.length;i+=4){
           this.row_data.push(res.slice(i,i+4));
         }
-        console.log(this.row_data);
+        //console.log(this.row_data);
       }).catch(error =>{
-        console.log(error);
+        console.log("loadingError:",error);
       })
     },
     to_try(item){

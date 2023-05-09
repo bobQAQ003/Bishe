@@ -34,6 +34,13 @@ public class TasksController {
         return tasksService.getTasksToshow();
     }
 
+    //任务分配-任务广场
+    @GetMapping("/taskAssign")
+    public JSONArray taskAssign(@RequestParam String userId){
+
+        return tasksService.Assign(userId);
+    }
+
     //保存当前用户发布任务的信息,包括任务图片
     @PostMapping("/savePublic")
     public boolean savePublicTask(@RequestBody SaveRequest saveRequest){
