@@ -22,7 +22,7 @@
             <el-form-item label="任务类型" prop="taskType">
                 <el-select v-model="taskForm.taskType" placeholder="请选择">
                     <el-option
-                    v-for="item in options"
+                    v-for="item in typeOptions"
                     :key="item.value"
                     :label="item.label"
                     :value="item.value">
@@ -31,6 +31,22 @@
             </el-form-item>
             <el-form-item label="任务描述" prop="description">
               <el-input v-model="taskForm.description" placeholder="请输入内容" maxlength="50" show-word-limit></el-input>
+            </el-form-item>
+            <el-form-item label="任务积分" prop="credits">
+              <el-select v-model="taskForm.credits" placeholder="请选择">
+                  <el-option
+                  v-for="item in creditsOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value">
+                  </el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="任务要求" prop="demand">
+              <el-input v-model="taskForm.demand" placeholder="请输入准确度要求，如0.8"></el-input>
+            </el-form-item>
+            <el-form-item label="预期结果" prop="expect">
+              <el-input v-model="taskForm.expect" placeholder="请输入预期结果，如cat、dog"></el-input>
             </el-form-item>
             <el-form-item label="图片上传">
               <el-upload
@@ -46,11 +62,11 @@
                 <el-button slot="trigger" size="small" type="primary">选取文件</el-button>
                 <el-button style="margin-left: 10px;" size="small" type="success" @click="submitUpload" v-loading.fullscreen.lock="fullscreenLoading">上传到服务器</el-button>
                 <div slot="tip" class="el-upload__tip">只能上传jpg/png文件，且文件名不能包含中文</div>
-                </el-upload>
+              </el-upload>
             </el-form-item>
           </el-form>
           <div slot="footer" class="dialog-footer">
-            <el-button @click="dialogFormVisible = false">取 消</el-button>
+            <el-button @click="cancel">取 消</el-button>
             <el-button type="primary" @click="save">确 定</el-button>
           </div>
         </el-dialog>
@@ -126,9 +142,12 @@ export default {
       taskRules: {
         name:[{required: true, message: '请输入任务名称', trigger: 'blur'}],
         taskType:[{required: true, message: '请选择类型', trigger: 'change'}],
-        description:[{required: true, message: '请输入任务描述', trigger: 'blur'}]
+        description:[{required: true, message: '请输入任务描述', trigger: 'blur'}],
+        credits:[{required: true, trigger: 'blur'}],
+        demand:[{required: true, message: '请输入正确的准确度', trigger: 'blur'}],
+        expect:[{required: true, message: '请输入正确的预期值',trigger: 'blur'}],
       },
-      options: [
+      typeOptions: [
         {
           value: '类型选择',               //选中绑定的
           label: '类型选择'             //显示的值
@@ -140,6 +159,20 @@ export default {
         {
           value: '图片标框',
           label: '图片标框'
+        }
+      ],
+      creditsOptions: [
+        {
+          value: 10,               //选中绑定的
+          label: '10分'             //显示的值
+        }, 
+        {
+          value: 15,
+          label: '15分'
+        }, 
+        {
+          value: 20,
+          label: '20分'
         }
       ],
       fileList: [],                     //上传的任务图片列表
@@ -273,9 +306,16 @@ export default {
       return taskImg
     },
 
+    //取消添加
+    cancel(){
+      this.dialogFormVisible = false
+      this.taskForm = {}
+      this.fileList = []
+    },
+
     //保存发布的任务
     save(){
-      console.log("save前的fileList",this.fileList);
+      //console.log("save前的fileList",this.fileList);
       if(!this.imgUploadSuccess){
         this.$message.error("暂未上传图片或上传图片失败")
         return
@@ -294,8 +334,8 @@ export default {
           this.taskForm.taskRouter = '选项3';
           break;
       }
-      console.log("form",this.taskForm);
-      console.log("taskImages",taskImages);
+      //console.log("form",this.taskForm);
+      //console.log("taskImages",taskImages);
       //保存发布的任务数据
       let datas = {
         tasks: this.taskForm,

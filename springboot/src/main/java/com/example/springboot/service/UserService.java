@@ -83,6 +83,7 @@ public class UserService extends ServiceImpl<UserMapper, User> {
 
         // 如果用户名和邮箱都不存在，则保存注册信息
         user.setUserId(UUID.randomUUID() + new SimpleDateFormat("yyyyMMddHHmmss").format(new Date()));
+        user.setAccuracy(0.6);
         int result = baseMapper.insert(user);
         if (result > 0){
             res.put("msg", "success");

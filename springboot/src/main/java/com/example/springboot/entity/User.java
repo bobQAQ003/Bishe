@@ -26,5 +26,7 @@ public class User {
     @TableField("mail")
     private String mail;
 
+    @TableField(value = "accuracy")
+    private Double accuracy;
 
 }
