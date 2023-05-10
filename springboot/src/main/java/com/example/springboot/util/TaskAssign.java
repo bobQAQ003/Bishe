@@ -21,7 +21,7 @@ public class TaskAssign {
             //取出每一个json对象
             JSONObject jsonObject = tasks.getJSONObject(i);
             //比较准确度
-            if (jsonObject.getDouble("demand") < accuracy){
+            if (jsonObject.getDouble("demand") < accuracy || jsonObject.getDouble("demand").equals(accuracy)){
                 result.add(jsonObject);
             }
         }

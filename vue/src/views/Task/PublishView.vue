@@ -79,16 +79,21 @@
           <el-table-column prop="description" label="任务描述" ></el-table-column>
           <el-table-column label="操作">
             <template slot-scope="scope">
-              <el-button type="success" @click="handleShow">查看情况<i class="el-icon-edit"></i></el-button>
+              <el-button type="success" @click="handleShow(scope.row)">查看情况<i class="el-icon-edit"></i></el-button>
               <el-button type="danger" @click="handleDelete(scope.row)">删除<i class="el-icon-remove-outline"></i></el-button>
             </template>
           </el-table-column>
         </el-table>
 
         <el-dialog title="标注情况" :visible.sync="dialogTableVisible">
-          <el-table :data="gridData">
-            <el-table-column property="id" label="编号" width="150"></el-table-column>
-            <el-table-column property="result" label="预期结果"></el-table-column>
+          <el-table :data="predictData">
+            <el-table-column property="imageId" label="图片编号" width="150"></el-table-column>
+            <el-table-column property="predict" label="预期结果" width="150"></el-table-column>
+            <el-table-column property="url" label="图片" width="400">
+              <template slot-scope="scope">
+                <el-image :src="scope.row.url" fit="fill" :lazy="true" style="width: 50px; height: 50px;"></el-image>
+              </template>
+            </el-table-column>
           </el-table>
         </el-dialog>
 
@@ -127,15 +132,10 @@ export default {
       userId: null,
       tableData: [
         //表格数据
-        {
-          name: "测试",
-          taskType: "测试",
-          description: "prescription",
-        },
       ],
-      total: 0,                   //数据总条数
-      pageNum: 0,                 //当前页码 0表示第一页
-      pageSize: 5,                //每页展示条数
+      total: 0,                         //数据总条数
+      pageNum: 0,                       //当前页码 0表示第一页
+      pageSize: 5,                      //每页展示条数
       dialogFormVisible: false,         //新添表格是否展示,
       fullscreenLoading: false,         //屏幕锁定
       taskForm: {},                     //新建任务的表单
@@ -147,9 +147,9 @@ export default {
         demand:[{required: true, message: '请输入正确的准确度', trigger: 'blur'}],
         expect:[{required: true, message: '请输入正确的预期值',trigger: 'blur'}],
       },
-      typeOptions: [
+      typeOptions: [                    //类型选项
         {
-          value: '类型选择',               //选中绑定的
+          value: '类型选择',            //选中绑定的
           label: '类型选择'             //显示的值
         }, 
         {
@@ -161,10 +161,10 @@ export default {
           label: '图片标框'
         }
       ],
-      creditsOptions: [
+      creditsOptions: [                 //积分选项
         {
           value: 10,               //选中绑定的
-          label: '10分'             //显示的值
+          label: '10分'            //显示的值
         }, 
         {
           value: 15,
@@ -178,20 +178,8 @@ export default {
       fileList: [],                     //上传的任务图片列表
       imgFormData: null,                //存储的图片
       imgInfos:[],
-      imgUploadSuccess: false,       //上传图片是否成功
-      gridData: [{
-          id: '1682838739666',
-          result: 'cat'
-        }, {
-          id: '1682838835143',
-          result: 'cat'
-        }, {
-          id: '1682839174772',
-          result: 'cat'
-        }, {
-          id: '1682839365448',
-          result: 'cat'
-        }],
+      imgUploadSuccess: false,          //上传图片是否成功
+      predictData: [],                  //预期结果展示   
       dialogTableVisible: false,
     };
   },
@@ -367,8 +355,17 @@ export default {
       })
     },
 
-    handleShow(){
+    handleShow(task){
       this.dialogTableVisible = true
+      request.get("/tasks/workCheck",{
+        params:{
+          taskId: task.taskId
+        }
+      }).then(res => {
+        this.predictData = res
+      }).catch(error => {
+        this.$message.error("net error")
+      })
     },
 
     //对话框关闭前

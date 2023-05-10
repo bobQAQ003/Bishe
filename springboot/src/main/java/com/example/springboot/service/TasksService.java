@@ -9,11 +9,10 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.springboot.entity.Image;
+import com.example.springboot.entity.LabelInfos;
 import com.example.springboot.entity.Tasks;
-import com.example.springboot.mapper.ImageMapper;
-import com.example.springboot.mapper.TaskImageMapper;
-import com.example.springboot.mapper.TasksMapper;
-import com.example.springboot.mapper.UserMapper;
+import com.example.springboot.mapper.*;
+import com.example.springboot.util.ResultIntegration;
 import com.example.springboot.util.TaskAssign;
 import org.apache.logging.log4j.util.Strings;
 import org.springframework.stereotype.Service;
@@ -32,6 +31,9 @@ public class TasksService extends ServiceImpl<TasksMapper, Tasks>{
 
     @Resource
     private UserMapper userMapper;
+
+    @Resource
+    private LabelInfosMapper labelInfosMapper;
 
     /**
      * @description admin获取所有用户发布任务信息
@@ -118,11 +120,9 @@ public class TasksService extends ServiceImpl<TasksMapper, Tasks>{
     public JSONArray Assign(String userId) {
         //获得所有的任务
         List<Tasks> tasks = baseMapper.selectList(null);
-
         //转为json数组
         JSONArray jsonArray = JSONArray.parseArray(JSON.toJSONString(tasks));
-
-        //用户准确度
+        //获取当前用户准确度
         Double accuracy = userMapper.selectUserAccuracy(userId);
 
         for (int i = 0; i < jsonArray.size(); i++) {
@@ -144,5 +144,33 @@ public class TasksService extends ServiceImpl<TasksMapper, Tasks>{
         }
 
         return TaskAssign.AssignByAccuracy(jsonArray,accuracy);
+    }
+
+    /**
+     * @description 包含结果整合的已发布任务情况查看
+     * @param[1] taskId
+     * @return JSONArray
+     * @time 2023/5/10 16:54
+     */
+    public JSONArray workCheck(String taskId) {
+        JSONArray jsonArray = new JSONArray();
+        JSONArray result = new JSONArray();
+        //通过taskId找到所有的图片id
+        List<String> imageIds = taskImageMapper.selectImageIdsByTaskId(taskId);
+        //queryWrapper批量查询出所有图片信息
+        QueryWrapper<Image> imageWrapper = new QueryWrapper<>();
+        imageWrapper.in("image_id",imageIds);
+        //查询到的image信息
+        List<Image> imgs = imageMapper.selectList(imageWrapper);
+        jsonArray.addAll(imgs);
+        for (int i = 0; i < jsonArray.size(); i++) {
+            JSONObject imageObj = jsonArray.getJSONObject(i);
+            String id = imageObj.getString("imageId");
+            List<String> textInfo = labelInfosMapper.selectAllTextById(id);
+            String predict = ResultIntegration.predict(textInfo);
+            imageObj.put("predict",predict);
+            result.add(imageObj);
+        }
+        return result;
     }
 }

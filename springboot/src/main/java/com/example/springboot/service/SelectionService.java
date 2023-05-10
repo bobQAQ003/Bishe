@@ -77,7 +77,7 @@ public class SelectionService extends ServiceImpl<SelectionMapper, Selection> {
     }
 
     /**
-     * @description 获取一条工作任务的信息
+     * @description 获取一条待工作任务的信息，点击按钮进入工作时需要
      * @param[1] taskId
      * @return JSONArray
      * @time 2023/5/9 21:05

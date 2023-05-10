@@ -62,6 +62,13 @@ public class TasksController {
         return tasksService.getPublicTasks(pageNum,pageSize,name,taskType,userId);
     }
 
+    //展示用户发布的某一条任务的工作状况
+    @GetMapping("/workCheck")
+    public JSONArray workCheck(@RequestParam String taskId){
+
+        return tasksService.workCheck(taskId);
+    }
+
     //admin-分页查询所有用户发布的任务信息
     //需要注意的是，这里的分页是将经过模糊查询得到的结果进行分页，并且按照时间顺序进行排序
     @GetMapping("/taskForAdmin")
@@ -73,6 +80,7 @@ public class TasksController {
         return tasksService.getPagesInfo(pageNum,pageSize,name,taskType);
     }
 
+    //删除某一任务
     @DeleteMapping("/del/{id}")
     public boolean delete(@PathVariable String id){
 
