@@ -85,10 +85,10 @@ public class SelectionService extends ServiceImpl<SelectionMapper, Selection> {
             QueryWrapper<Selection> selectionQueryWrapper = new QueryWrapper<>();
             selectionQueryWrapper.eq("user_id",userId).eq("task_id",obj.getString("taskId"));
             int status = baseMapper.selectOne(selectionQueryWrapper).getStatus();
-            obj.fluentPut("status",status);
-            new_records.add(obj);
+            obj.put("status",status);
+            //new_records.add(obj);
         }
-        jsonObject.put("records",new_records);
+        jsonObject.put("records",records);
 
         return jsonObject;
     }
