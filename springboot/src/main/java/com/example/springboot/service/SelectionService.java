@@ -52,6 +52,46 @@ public class SelectionService extends ServiceImpl<SelectionMapper, Selection> {
 
         return tasksMapper.selectPage(page,queryWrapper);
     }
+    /**
+     * @description 查询用户已选择的任务-返回类型不同
+     * @param[1] userId
+     * @return JSONObject
+     * @time 2023/4/23 21:55
+     */
+    public JSONObject getAll(Integer pageNum,Integer pageSize, String userId,String name,String taskType){
+        JSONObject jsonObject = new JSONObject();
+        //根据用户id找到所有任务id
+        List<String> taskIds = selectionMapper.selectTaskIdsByUserId(userId);
+        //分页对象
+        IPage<Tasks> page = new Page<>(pageNum, pageSize);
+        //查询
+        QueryWrapper<Tasks> queryWrapper = new QueryWrapper<>();
+        queryWrapper.in("task_id",taskIds);
+        //模糊查询,防止为null值但是条件匹配的数据找不到
+        queryWrapper.like(Strings.isNotEmpty(name),"name",name);
+        queryWrapper.like(Strings.isNotEmpty(taskType),"task_type",taskType);
+        queryWrapper.orderByDesc("created_time");
+        //模糊查询和分页查询后的结果
+        IPage<Tasks> result = tasksMapper.selectPage(page,queryWrapper);
+        jsonObject.put("pageNum", result.getCurrent()); // 当前页码
+        jsonObject.put("pageSize", result.getSize()); // 每页大小
+        jsonObject.put("total", result.getTotal()); // 总记录数
+        jsonObject.put("pages", result.getPages()); // 总页数
+        //jsonObject.put("records", result.getRecords()); // 当前页记录列表
+        JSONArray records = (JSONArray)JSON.toJSON(result.getRecords());
+        JSONArray new_records = new JSONArray();
+        for (int i = 0; i < records.size(); i++) {
+            JSONObject obj = records.getJSONObject(i);
+            QueryWrapper<Selection> selectionQueryWrapper = new QueryWrapper<>();
+            selectionQueryWrapper.eq("user_id",userId).eq("task_id",obj.getString("taskId"));
+            int status = baseMapper.selectOne(selectionQueryWrapper).getStatus();
+            obj.fluentPut("status",status);
+            new_records.add(obj);
+        }
+        jsonObject.put("records",new_records);
+
+        return jsonObject;
+    }
 
     /**
      * @description 用户接取任务的判断和保存

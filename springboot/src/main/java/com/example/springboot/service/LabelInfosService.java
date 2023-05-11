@@ -29,7 +29,7 @@ public class LabelInfosService extends ServiceImpl<LabelInfosMapper, LabelInfos>
     private SelectionMapper selectionMapper;
 
     /**
-     * @description 每个任务结束后点击按钮触发
+     * @description 每个任务结束后点击按钮触发,包括准确率计算，积分结算
      * @param[1] userId
      * @return JSONObject
      * @time 2023/5/11 15:45
@@ -64,7 +64,6 @@ public class LabelInfosService extends ServiceImpl<LabelInfosMapper, LabelInfos>
 
         //更新任务状态
         int msg = selectionMapper.updateStatusByPK(userId,taskId);
-
 
         DecimalFormat df = new DecimalFormat("0.00%");
         result.put("accuracy", df.format(right/infosList.size()));

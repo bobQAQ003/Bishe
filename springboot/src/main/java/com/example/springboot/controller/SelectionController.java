@@ -27,13 +27,13 @@ public class SelectionController {
 
     //找出该用户已选的任务
     @GetMapping("/show")
-    public IPage<Tasks> showChosed(@RequestParam Integer pageNum,
+    public JSONObject showChosed(@RequestParam Integer pageNum,
                                    @RequestParam Integer pageSize,
                                    @RequestParam String userId,
                                    @RequestParam (defaultValue = "")String name,
                                    @RequestParam (defaultValue = "")String taskType){
 
-        return selectionService.getall(pageNum,pageSize,userId,name,taskType);
+        return selectionService.getAll(pageNum,pageSize,userId,name,taskType);
     }
 
     //获取任务信息，用于任务工作
