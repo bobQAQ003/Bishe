@@ -96,7 +96,7 @@
             :visible.sync="dialogVisible"
             width="30%"
             :before-close="handleClose">
-            <span>标注准确率为100%</span>
+            <span>标注准确率为{{this.accuracy}}</span>
             <span slot="footer" class="dialog-footer">
               <el-button type="primary" @click="dialogVisible = false">返回主界面</el-button>
             </span>
@@ -119,6 +119,7 @@ export default{
   data(){
     return{
       userId: null,
+      taskId: null,
       gMap: null,
       gFirstImageLayer: null,   //图片图层对象
       gFirstFeatureLayer: null, //矢量图层对象
@@ -165,10 +166,12 @@ export default{
       },
       btnVisible: false,
       dialogVisible: false,
+      accuracy: null,
     }
   },
   async created(){
     this.userId = localStorage.getItem("userId")
+    this.taskId = this.$route.query.infos.taskId
     let images = this.$route.query.infos.images;
     this.expect = this.$route.query.infos.expect;
     for (let i = 0; i < images.length; i++) {
@@ -501,7 +504,8 @@ export default{
         let obj = allText[index]
         let data = {
           idInfo: feature.id,
-          idImg: this.imgList[index].id,
+          idTask: this.taskId,
+          idImg: this.imgList[this.imglistInedx].id,
           idUser: this.userId,
           text: obj.textInfo.text,
           x: feature.shape.x,
@@ -529,9 +533,11 @@ export default{
       request.post("/labelInfo/saveInfos",this.labelInfos).then(response =>{
         if(response){
           this.$message.success("保存信息成功")
+          //this.labelInfos = []
         }
       }).catch(error => {
         this.$message.error("保存信息失败")
+        //this.labelInfos = []
         console.log(error);
       })
       //不置空会有重复的信息
@@ -591,6 +597,14 @@ export default{
 
     endBtn(){
       this.dialogVisible = true
+      request.get("/labelInfo/endWork",{
+          params:{
+            userId: this.userId,
+            taskId: this.taskId
+          }
+        }).then(res => {
+          this.accuracy = res.accuracy
+        })      
     }
   },
 }

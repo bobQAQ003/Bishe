@@ -12,6 +12,9 @@ public class LabelInfos {
     @TableId(value = "id_info")
     private String idInfo;
 
+    @TableField(value = "id_task")
+    private String idTask;
+
     @TableField(value = "id_img")
     private String idImg;
 

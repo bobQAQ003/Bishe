@@ -29,4 +29,7 @@ public class User {
     @TableField(value = "accuracy")
     private Double accuracy;
 
+    @TableField(value = "credits")
+    private Double credits;
+
 }

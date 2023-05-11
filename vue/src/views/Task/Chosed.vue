@@ -25,6 +25,7 @@
             <el-table-column prop="name" label="任务名" width="140"></el-table-column>
             <el-table-column prop="taskType" label="任务类型" width="120"></el-table-column>
             <el-table-column prop="description" label="任务描述"></el-table-column>
+            <!-- <el-table-column prop="status" label="任务状态"></el-table-column> -->
             <el-table-column label="操作">
               <template slot-scope="scope">
                 <el-button type="success" @click="handleWork(scope.row)">进入工作<i class="el-icon-edit"></i></el-button>

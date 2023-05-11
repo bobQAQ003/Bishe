@@ -6,6 +6,7 @@ import java.util.Map;
 
 public class ResultIntegration {
 
+    //预测标注结果
     public static String predict(List<String> textInfo){
         if (textInfo.isEmpty()){
             return "No Answer";

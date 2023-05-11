@@ -14,4 +14,6 @@ public interface LabelInfosMapper extends BaseMapper<LabelInfos>{
 
     @Select("SELECT text FROM label_infos WHERE id_img = #{imageId}")
     List<String> selectAllTextById(@Param("imageId") String imageId);
+
+
 }

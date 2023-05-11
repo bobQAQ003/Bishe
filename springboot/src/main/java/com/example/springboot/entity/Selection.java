@@ -13,4 +13,7 @@ public class Selection {
 
     @TableField(value = "task_id")
     private String taskId;
+
+    @TableField(value = "status")
+    private Integer status;
 }

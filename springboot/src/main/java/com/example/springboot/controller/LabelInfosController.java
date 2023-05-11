@@ -28,4 +28,11 @@ public class LabelInfosController {
         return labelInfosService.saveBatch(labelInfos);
     }
 
+    //每个任务结束后点击按钮触发
+    @GetMapping("/endWork")
+    public JSONObject workFinished(@RequestParam String userId,
+                                   @RequestParam String taskId){
+        return labelInfosService.workFinished(userId,taskId);
+    }
+
 }

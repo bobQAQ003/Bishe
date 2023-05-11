@@ -98,7 +98,8 @@ export default {
       }).then(() =>{
         this.chosed_task = {
           userId: this.userId,
-          taskId: item.taskId
+          taskId: item.taskId,
+          status: 0
         }
         request.post("/selection/chose",this.chosed_task).then(res => {
           if(res.msg == "success"){
@@ -109,7 +110,7 @@ export default {
             this.$message.error("保存中发生错误")
           }
         }).catch(error => {
-          this.$message.error("未知错误")
+          this.$message.error("网络错误")
         })
       }).catch(()=>{
         this.$message({
