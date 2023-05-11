@@ -15,6 +15,9 @@ public class LabelInfos {
     @TableField(value = "id_img")
     private String idImg;
 
+    @TableField(value = "id_user")
+    private String idUser;
+
     @TableField(value = "text")
     private String text;
 

@@ -118,6 +118,7 @@ export default{
   name: "AILabel",
   data(){
     return{
+      userId: null,
       gMap: null,
       gFirstImageLayer: null,   //图片图层对象
       gFirstFeatureLayer: null, //矢量图层对象
@@ -167,6 +168,7 @@ export default{
     }
   },
   async created(){
+    this.userId = localStorage.getItem("userId")
     let images = this.$route.query.infos.images;
     this.expect = this.$route.query.infos.expect;
     for (let i = 0; i < images.length; i++) {
@@ -468,59 +470,7 @@ export default{
         zoom: imgObj.zoom,
       });
     },
-    
-    /**
-     * @method 提取需要存入数据库的数据
-     * @param allFeatures 所有标注图层
-     * @param allText 所有标注文字
-     */
-    extractData(allFeatures,allText){
-      allFeatures.forEach( (feature,index) =>{
-        let obj = allText[index]
-        let data = {
-          idInfo: feature.id,
-          idImg: this.imgList[index].id,
-          text: obj.textInfo.text,
-          x: feature.shape.x,
-          y: feature.shape.y,
-          height: feature.shape.height,
-          width: feature.shape.width
-        };
-        this.labelInfos.push(data)
-      })
-      console.log("labelInfos:",this.labelInfos);
-    },
 
-    /**
-     * @method  获取图层中需要的信息
-     */
-    getFeatures() {
-      const allFeatures = this.gFirstFeatureLayer.getAllFeatures();
-      const allText = this.gFirstTextLayer.getAllTexts();
-      console.log("allFeatures:",allFeatures);
-      console.log("allText:",allText);
-      this.extractData(allFeatures,allText)
-      // let newallFeatures = [];
-      // let newallText = [];
-      // let imgUrl = this.imgUrl
-      // allFeatures.forEach(({ id, props, shape, type}) => {
-      //   newallFeatures.push(
-      //     Object.assign({}, { id, props, shape, type})
-      //   );
-      // });
-      // allText.forEach(({ id, textInfo, type}) => {
-      //   newallText.push(
-      //     Object.assign({}, { id, textInfo, type})
-      //   );
-      // });
-      // this.result[this.imgList[this.imglistInedx].id] = {
-      //     newallText,
-      //     newallFeatures,
-      //     imgUrl
-      // };
-
-      // console.log(this.result);
-    },
 
     /**
      * @method exportImgeBlob 将图片导出成Blob
@@ -542,10 +492,32 @@ export default{
     },
 
     /**
+     * @method 提取需要存入数据库的数据
+     * @param allFeatures 所有标注图层
+     * @param allText 所有标注文字
+     */
+    extractData(allFeatures,allText){
+      allFeatures.forEach( (feature,index) =>{
+        let obj = allText[index]
+        let data = {
+          idInfo: feature.id,
+          idImg: this.imgList[index].id,
+          idUser: this.userId,
+          text: obj.textInfo.text,
+          x: feature.shape.x,
+          y: feature.shape.y,
+          height: feature.shape.height,
+          width: feature.shape.width
+        };
+        this.labelInfos.push(data)
+      })
+      console.log("labelInfos:",this.labelInfos);
+    },
+
+    /**
      * @method  保存标注信息
      */
     saveLabelInfos(){
-      
       const allFeatures = this.gFirstFeatureLayer.getAllFeatures();
       const allText = this.gFirstTextLayer.getAllTexts();
       this.extractData(allFeatures,allText)
@@ -564,7 +536,7 @@ export default{
       })
       //不置空会有重复的信息
       this.labelInfos = []
-      this.saveImg()
+      //this.saveImg()
     },
 
     //
