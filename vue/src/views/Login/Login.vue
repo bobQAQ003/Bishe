@@ -26,6 +26,7 @@
 
 <script>
 import request from '@/utils/request';
+import CryptoJS from 'crypto-js'
 
 export default {
   data() {
@@ -66,6 +67,7 @@ export default {
     submitForm() {
       this.$refs.loginForm.validate(valid => {
         if(valid){
+          this.loginForm.password = CryptoJS.MD5(this.loginForm.password).toString()
           this.handleLogin()
         }else{
           return

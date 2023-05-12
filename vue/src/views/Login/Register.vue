@@ -44,6 +44,7 @@
 
 <script>
 import request from '@/utils/request';
+import CryptoJS from 'crypto-js'
 
 export default {
   data() {
@@ -131,6 +132,7 @@ export default {
           const formData = Object.assign({}, this.registerForm);
           // 去除确认密码字段
           delete formData.checkPass;
+          formData.password = CryptoJS.MD5(formData.password).toString()
           this.handleRegister(formData)
         }else{
           console.log(this.registerForm);
@@ -167,7 +169,7 @@ export default {
       })
       .catch(error => {
           console.log(error);
-          this.$message.error("未知错误")
+          this.$message.error("网络错误")
       })    
     },
     resetForm(formName) {
