@@ -25,10 +25,15 @@
             <el-table-column prop="name" label="任务名" width="140"></el-table-column>
             <el-table-column prop="taskType" label="任务类型" width="120"></el-table-column>
             <el-table-column prop="description" label="任务描述"></el-table-column>
-            <el-table-column prop="status" label="任务状态"></el-table-column>
+            <el-table-column prop="status" label="任务状态">
+              <template slot-scope="scope">
+                <el-tag type="success" v-if="scope.row.status==1" size="normal">已完成</el-tag>
+                <el-tag type="danger" v-if="scope.row.status==0" size="normal">未完成</el-tag>
+              </template>
+            </el-table-column>
             <el-table-column label="操作">
               <template slot-scope="scope">
-                <el-button type="success" @click="handleWork(scope.row)">进入工作<i class="el-icon-edit"></i></el-button>
+                <el-button type="success" :disabled="scope.row.status==1" @click="handleWork(scope.row)">进入工作<i class="el-icon-edit"></i></el-button>
                 <el-button type="danger" @click="handleDelete(scope.row)">删除<i class="el-icon-remove-outline"></i></el-button>
               </template>
             </el-table-column>
@@ -130,7 +135,6 @@ export default {
     //进入工作操作
     handleWork(row){
       this.form = row
-      this.$message.info('testing')
       request.get("/selection/work",{
         params:{
           taskId: row.taskId

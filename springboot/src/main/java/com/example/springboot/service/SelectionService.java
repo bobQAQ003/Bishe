@@ -79,7 +79,6 @@ public class SelectionService extends ServiceImpl<SelectionMapper, Selection> {
         jsonObject.put("pages", result.getPages()); // 总页数
         //jsonObject.put("records", result.getRecords()); // 当前页记录列表
         JSONArray records = (JSONArray)JSON.toJSON(result.getRecords());
-        JSONArray new_records = new JSONArray();
         for (int i = 0; i < records.size(); i++) {
             JSONObject obj = records.getJSONObject(i);
             QueryWrapper<Selection> selectionQueryWrapper = new QueryWrapper<>();
