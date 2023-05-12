@@ -28,6 +28,13 @@ public class UserController {
         return userService.LoginCheck(loginRequest);
     }
 
+    //获取登录用户信息
+    @GetMapping("/userInfo")
+    public User getUser(@RequestParam String userId){
+
+        return userService.getById(userId);
+    }
+
     //admin获取所有用户信息-分页
     @GetMapping("/page")
     public IPage<User> getInfos(@RequestParam Integer pageNum,

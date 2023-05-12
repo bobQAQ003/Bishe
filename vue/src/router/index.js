@@ -16,7 +16,7 @@ const routes = [
     redirect: 'index/home',
     children:[
       {path: '/index/home',component: () => import('@/views/Home/HomeView.vue')},
-      {path: '/index/user',component: () => import('../views/UserView.vue')},
+      {path: '/index/user',component: () => import('@/views/UserInfo/UserView.vue')},
       {path: '/index/chosed',component: () => import('@/views/Task/Chosed.vue')},
       {path: '/index/publish',component: () => import('@/views/Task/PublishView.vue')},
     ]
