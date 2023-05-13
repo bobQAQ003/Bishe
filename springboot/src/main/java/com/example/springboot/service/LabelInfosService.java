@@ -40,14 +40,15 @@ public class LabelInfosService extends ServiceImpl<LabelInfosMapper, LabelInfos>
         infosQueryWrapper.select("id_img","text").eq("id_user",userId).eq("id_task",taskId);
         //根据用户id和任务id找到其标注信息
         List<LabelInfos> infosList = baseMapper.selectList(infosQueryWrapper);
-        int right = 0;//正确数
+        double right = 0;//正确数
         double accuracy;//用户新的准确度
         for (int i = 0; i < infosList.size(); i++) {
             String id = infosList.get(i).getIdImg();
             //用户对每张图片的标注和预期结果的比较
             List<String> textInfo = baseMapper.selectAllTextById(id);
+
             String predict = ResultIntegration.predict(textInfo);
-            System.out.println("predict:"+ predict);
+            System.out.println("预测结果:"+ predict + " 所有结果:" + textInfo.toString());
             if (infosList.get(i).getText().equals(predict)){
                 right += 1;
             }

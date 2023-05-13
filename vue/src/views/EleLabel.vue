@@ -93,12 +93,13 @@
           
           <el-dialog
             title="提示"
+            v-load="endLoading"
             :visible.sync="dialogVisible"
             width="30%"
             :before-close="handleClose">
             <span>标注准确率为{{this.accuracy}}</span>
             <span slot="footer" class="dialog-footer">
-              <el-button type="primary" @click="dialogVisible = false">返回主界面</el-button>
+              <el-button type="primary" @click="backToHome">返回主界面</el-button>
             </span>
           </el-dialog>
 
@@ -133,6 +134,7 @@ export default{
       imglistInedx: 0,
       btnFlag: false,
       fullscreenLoading: false,
+      endLoading: true,
       expect: "",
       imgList:[
         // {
@@ -597,6 +599,7 @@ export default{
 
     endBtn(){
       this.dialogVisible = true
+      this.endLoading = true;
       request.get("/labelInfo/endWork",{
           params:{
             userId: this.userId,
@@ -604,7 +607,12 @@ export default{
           }
         }).then(res => {
           this.accuracy = res.accuracy
+          this.endLoading = false
         })      
+    },
+    backToHome(){
+      this.dialogVisible = false
+      this.$router.replace('/index')
     }
   },
 }
