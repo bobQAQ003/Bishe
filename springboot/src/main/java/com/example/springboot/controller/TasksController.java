@@ -69,6 +69,13 @@ public class TasksController {
         return tasksService.workCheck(taskId);
     }
 
+    //导出当前用户发布的某一条任务的工作结果
+    @GetMapping("/export")
+    public JSONObject exportExcel(@RequestParam String taskId){
+
+        return tasksService.exportExcel(taskId);
+    }
+
     //admin-分页查询所有用户发布的任务信息
     //需要注意的是，这里的分页是将经过模糊查询得到的结果进行分页，并且按照时间顺序进行排序
     @GetMapping("/taskForAdmin")

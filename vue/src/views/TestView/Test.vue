@@ -1,384 +1,63 @@
 <template>
-  <div style="height: 100%">
-    <el-container>
-      <el-main>
-        <div style="margin: 10px">
-          <el-input style="width: 200px; margin-right: 5px" placeholder="请输入任务名" suffix-icon="el-icon-search" v-model="title"></el-input>
-          <el-input style="width: 200px; margin-right: 5px" placeholder="请输入任务类型" suffix-icon="el-icon-message" v-model="taskType" ></el-input>
-          <el-button type="primary" @click="load">搜索</el-button>
-          <el-button type="warning" @click="reset">重置</el-button>
-        </div>
+  <download-excel
+          types="xls"
+          :data="dataArr"
+          :fields="fields"
+          :name="exportName"
+          :header="exportHeader"
+  >
+          <!-- <el-button type="success">导出</el-button> -->
+  </download-excel>
 
-        <div style="margin: 10px">
-          <el-button type="primary" @click="taskAdd">新增 <i class="el-icon-circle-plus-outline"></i></el-button>
-          <!-- <el-button type="danger" @click="delBatch">批量删除 <i class="el-icon-remove-outline"></i></el-button> -->
-        </div>
-
-        <el-dialog title="新添任务信息" :visible.sync="dialogFormVisible" destroy-on-close="true" width="40%" :before-close="handleClose">
-          <el-form :model="taskForm" :rules="taskRules" label-width="80px" ref="taskForm" size="small" label-position="left">
-            <el-form-item label="任务名称" prop="name">
-              <el-input v-model="taskForm.name" placeholder="请输入内容" maxlength="20" show-word-limit></el-input>
-            </el-form-item>
-            <el-form-item label="任务类型" prop="taskType">
-                <el-select v-model="taskForm.taskType" placeholder="请选择">
-                    <el-option
-                    v-for="item in typeOptions"
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value">
-                    </el-option>
-                </el-select>
-            </el-form-item>
-            <el-form-item label="任务描述" prop="description">
-              <el-input v-model="taskForm.description" placeholder="请输入内容" maxlength="50" show-word-limit></el-input>
-            </el-form-item>
-            <el-form-item label="任务积分" prop="credits">
-              <el-select v-model="taskForm.credits" placeholder="请选择">
-                  <el-option
-                  v-for="item in creditsOptions"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value">
-                  </el-option>
-              </el-select>
-            </el-form-item>
-            <el-form-item label="任务要求" prop="demand">
-              <el-input v-model="taskForm.demand" placeholder="请输入准确度要求，如0.8"></el-input>
-            </el-form-item>
-            <el-form-item label="预期结果" prop="expect">
-              <el-input v-model="taskForm.expect" placeholder="请输入预期结果，如cat、dog"></el-input>
-            </el-form-item>
-            <el-form-item label="图片上传">
-              <el-upload
-                class="upload-demo"
-                ref="upload"
-                action=""
-                :on-change="handleChange"
-                :on-remove="handleRemove"
-                :http-request="httpRequest"
-                :file-list="fileList"
-                :auto-upload="false"
-                list-type="picture">
-                <el-button slot="trigger" size="small" type="primary">选取文件</el-button>
-                <el-button style="margin-left: 10px;" size="small" type="success" @click="submitUpload" v-loading.fullscreen.lock="fullscreenLoading">上传到服务器</el-button>
-                <div slot="tip" class="el-upload__tip">只能上传jpg/png文件，且文件名不能包含中文</div>
-              </el-upload>
-            </el-form-item>
-          </el-form>
-          <div slot="footer" class="dialog-footer">
-            <el-button @click="dialogFormVisible = false">取 消</el-button>
-            <el-button type="primary" @click="save">确 定</el-button>
-          </div>
-        </el-dialog>
-
-        <el-table :data="tableData" border="stripe" stripe="true" @selection-change="handleSelectionChange" >
-          <el-table-column type="selection" width="55"></el-table-column>
-          <!-- s<el-table-column prop="taskId" label="任务ID" width="150" ></el-table-column> -->
-          <el-table-column prop="name" label="任务名" width="140" ></el-table-column>
-          <el-table-column prop="taskType" label="任务类型" width="120" ></el-table-column>
-          <el-table-column prop="description" label="任务描述" ></el-table-column>
-          <el-table-column label="操作">
-            <template slot-scope="scope">
-              <el-button type="success" @click="handleShow">查看情况<i class="el-icon-edit"></i></el-button>
-              <el-button type="danger" @click="handleDelete(scope.row)">删除<i class="el-icon-remove-outline"></i></el-button>
-            </template>
-          </el-table-column>
-        </el-table>
-
-        <el-dialog title="标注情况" :visible.sync="dialogTableVisible">
-          <el-table :data="gridData">
-            <el-table-column property="id" label="编号" width="150"></el-table-column>
-            <el-table-column property="result" label="预期结果"></el-table-column>
-          </el-table>
-        </el-dialog>
-
-        <div style="padding: 10px">
-          <el-pagination
-            @size-change="handleSizeChange"
-            @current-change="handleCurrentChange"
-            :current-page="pageNum"
-            :page-sizes="[2, 5, 10, 20]"
-            :page-size="pageSize"
-            layout="total, sizes, prev, pager, next, jumper"
-            :total="total"
-          >
-          </el-pagination>
-        </div>
-      </el-main>
-    </el-container>
-  </div>
 </template>
 
 
 <script>
-import request from "@/utils/request";
-import axios from 'axios';
-
 export default {
-  name: "publishView",
-  props: {
-    userId: {
-      type: String,
-      required: true
-    }
-  },  
-  data() {
+data() {
     return {
-      userId: null,
-      tableData: [
-        //表格数据
-        {
-          name: "测试",
-          taskType: "测试",
-          description: "prescription",
-        },
-      ],
-      total: 0,                   //数据总条数
-      pageNum: 0,                 //当前页码 0表示第一页
-      pageSize: 5,                //每页展示条数
-      dialogFormVisible: false,         //新添表格是否展示,
-      fullscreenLoading: false,         //屏幕锁定
-      taskForm: {},                     //新建任务的表单
-      taskRules: {
-        name:[{required: true, message: '请输入任务名称', trigger: 'blur'}],
-        taskType:[{required: true, message: '请选择类型', trigger: 'change'}],
-        description:[{required: true, message: '请输入任务描述', trigger: 'blur'}],
-        credits:[{required: true, trigger: 'blur'}],
-        demand:[{required: true, message: '请输入正确的准确度', trigger: 'blur'}],
-        expect:[{required: true, message: '请输入正确的预期值',trigger: 'blur'}],
-      },
-      typeOptions: [
-        {
-          value: '类型选择',               //选中绑定的
-          label: '类型选择'             //显示的值
-        }, 
-        {
-          value: '类型判断',
-          label: '类型判断'
-        }, 
-        {
-          value: '图片标框',
-          label: '图片标框'
-        }
-      ],
-      creditsOptions: [
-        {
-          value: 10,               //选中绑定的
-          label: '10分'             //显示的值
-        }, 
-        {
-          value: 15,
-          label: '15分'
-        }, 
-        {
-          value: 20,
-          label: '20分'
-        }
-      ],
-      fileList: [],                     //上传的任务图片列表
-      imgFormData: null,                //存储的图片
-      imgInfos:[],
-      imgUploadSuccess: false,       //上传图片是否成功
-      gridData: [{
-          id: '1682838739666',
-          result: 'cat'
-        }, {
-          id: '1682838835143',
-          result: 'cat'
-        }, {
-          id: '1682839174772',
-          result: 'cat'
-        }, {
-          id: '1682839365448',
-          result: 'cat'
-        }],
-      dialogTableVisible: false,
-    };
-  },
-  created(){
-    this.userId = localStorage.getItem("userId")
-    this.load()
-  },
-  methods: {
-    load(){
-      request.get("/tasks/taskForUser",{
-          params:{
-            pageNum: this.pageNum,
-            pageSize: this.pageSize,
-            name: this.name,
-            taskType: this.taskType,
-            userId: this.userId
+      dataArr: [
+          {
+              name: '小明',
+              age: 15,
+              city: '北京市',
+              school: '北京第一中学',
+              tel: '888810001'
+          },
+          {
+              name: '小红',
+              age: 14,
+              city: '上海市',
+              school: '上海第一中学',
+              tel: '888810002'
+          },
+          {
+              name: '小强',
+              age: 13,
+              city: '深圳',
+              school: '深圳第一中学',
+              tel: '888810003'
+          },
+          {
+              name: '小丽',
+              age: 16,
+              city: '广州',
+              school: '广州第一中学',
+              tel: '888810004'
           }
-        }).then(res => {
-          //console.log("records",res.records)
-          this.tableData = res.records
-          this.total = res.total
-        })
-    },
-    taskAdd(){
-        this.dialogFormVisible = true
-        this.taskForm = {}
-    },
-    handlePreview(){
-    },
-    //每次添加照片时都会触发
-    handleChange(file,fileList){
-      this.fileList = fileList
-      console.log("filelist:",this.fileList);
-    },
-    //上传成功后
-    handleSuccess(){
-      //自定义上传后后on-success方法不起作用，需要自己调用
-      this.imgFormData = null
-      this.fileList = []
-      this.fullscreenLoading = false
-      this.imgUploadSuccess = true
-    },
-    handleFail(){
-      //上传失败后调用
-      this.imgFormData = null
-      this.fileList = []
-      this.fullscreenLoading = false
-    },
-    //删除添加的图片
-    handleRemove(){
-      this.fileList.pop()
-    },
-    //覆盖默认的action请求，先提取文件内容
-    httpRequest(file){
-      //这里的file是每次添加的文件
-      console.log("file:",file)
-    },
-    //上传前先提取文件内容
-    beforeUpload(){
-      this.imgFormData = new FormData();
-      this.fileList.forEach(item =>{
-        this.imgFormData.append('imgFile',item.raw)
-        let temp = {
-          imageId: item.uid,
-          imageName: item.name,
-          url: "ss"
-        }
-        this.imgInfos.push(temp)
-      })
-    },
-    //上传图片
-    submitUpload() {
-      this.fullscreenLoading = true
-      this.beforeUpload()
-      //第一次post获取imgurl
-      request.post('/taskImg/imgUpload',this.imgFormData,{
-        headers:{ "Content-Type": "multipart/form-data" }
-      })
-      .then(response1 => {
-        response1.forEach((urls,index) => {
-          this.imgInfos[index].url = urls.imgUrl
-        })
-        //第二次post存储图片
-        console.log("imgInfos:",this.imgInfos);
-        return request.post('/taskImg/imgSave',this.imgInfos,{
-          headers:{"Content-Type": "application/json"}
-        })
-      })
-      .then(response2 =>{
-          this.$message.success("上传成功")
-          this.handleSuccess()
-      })
-      .catch(err => {
-        console.log(err);
-        this.$message.error("上传失败")
-        this.handleFail()
-      })
-    },
+      ],
+      fields: {
+        姓名: 'name',
+        年龄: 'age',
+        城市: 'city',
+        学校: 'school',
+        电话: 'tel'
+      },
+      exportName: '这是文件的名称',
+      exportHeader: '这是表格的标题',
+      exportDefaultValue: '这是一个默认的数据'
+    };
+},
 
-    //在保存发布任务前
-    beforeSave(taskId){
-      //this.beforeUpload()
-      let taskImg = []
-      this.imgInfos.forEach(item =>{
-        console.log(item);
-        let tmp = {
-          taskId: taskId,
-          imageId: item.imageId
-        }
-        taskImg.push(tmp)
-      })
-      return taskImg
-    },
-
-    //保存发布的任务
-    save(){
-      //console.log("save前的fileList",this.fileList);
-      if(!this.imgUploadSuccess){
-        this.$message.error("暂未上传图片或上传图片失败")
-        return
-      }
-      this.taskForm.taskId = crypto.randomUUID();
-      this.taskForm.userId = this.userId
-      let taskImages = this.beforeSave(this.taskForm.taskId)
-      switch(this.taskForm.taskType){
-        case '类型选择':
-          this.taskForm.taskRouter = '选项1';
-          break;
-        case '类型判断':
-          this.taskForm.taskRouter = '选项2';
-          break;
-        case '图片标框':
-          this.taskForm.taskRouter = '选项3';
-          break;
-      }
-      //console.log("form",this.taskForm);
-      //console.log("taskImages",taskImages);
-      //保存发布的任务数据
-      let datas = {
-        tasks: this.taskForm,
-        taskImages: taskImages
-      }
-      console.log("datas:",datas)
-      request.post('/tasks/savePublic',JSON.stringify(datas),{
-        headers:{
-          "Content-Type": "application/json"
-        }
-      })
-      .then(response => {
-        console.log("response",response);
-        this.$message.success("保存成功")
-        this.dialogFormVisible = false
-        this.imgUploadSuccess = false       //上传图片是否成功
-        this.fileList = []
-        this.taskForm = {}
-        this.load()
-      })
-      .catch(error => {
-        console.log("error",error);
-        this.$message.error("保存失败")
-        this.dialogFormVisible = false
-        this.imgUploadSuccess = false       //上传图片是否成功
-        this.fileList = []
-        this.taskForm = {}
-        this.load()
-      })
-    },
-
-    handleShow(){
-      this.dialogTableVisible = true
-    },
-
-    //对话框关闭前
-    handleClose(done){
-      this.$refs.taskForm.resetFields();
-      this.fileList = []
-      done()
-    },
-
-    handleSizeChange(pageSize){
-      this.pageSize = pageSize
-      this.load()
-    },
-    handleCurrentChange(pageNum){
-      this.pageNum = pageNum
-      this.load()
-    }
-  },
-};
+}
 </script>

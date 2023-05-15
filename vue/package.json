@@ -12,9 +12,12 @@
     "core-js": "^3.8.3",
     "crypto-js": "^4.1.1",
     "element-ui": "^2.15.13",
+    "file-saver": "^2.0.5",
     "vue": "^2.6.14",
+    "vue-json-excel": "^0.3.0",
     "vue-picture-bd-marker": "^1.4.6",
-    "vue-router": "^3.5.1"
+    "vue-router": "^3.5.1",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@vue/cli-plugin-babel": "~5.0.0",

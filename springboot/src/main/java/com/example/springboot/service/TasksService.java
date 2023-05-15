@@ -18,7 +18,7 @@ import org.apache.logging.log4j.util.Strings;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.List;
+import java.util.*;
 
 @Service
 public class TasksService extends ServiceImpl<TasksMapper, Tasks>{
@@ -171,6 +171,45 @@ public class TasksService extends ServiceImpl<TasksMapper, Tasks>{
             imageObj.put("predict",predict);
             result.add(imageObj);
         }
+        return result;
+    }
+
+    /**
+     * @description 导出数据需要的
+     * @param[1] taskId
+     * @return JSONObject
+     * @time 2023/5/14 18:57
+     */
+    public JSONObject exportExcel(String taskId) {
+        JSONObject result = new JSONObject();
+        //找到该任务的所有标注信息
+        QueryWrapper<LabelInfos> infosQueryWrapper = new QueryWrapper<>();
+        infosQueryWrapper.eq("id_task",taskId);
+        List<LabelInfos> infosList = labelInfosMapper.selectList(infosQueryWrapper);
+        List<Map<String,String>> arr = new ArrayList<>();
+        //遍历标注信息，取出想要的内容
+        for (int i = 0; i < infosList.size(); i++) {
+            //找到信息
+            String userId = infosList.get(i).getIdUser();
+            String username = userMapper.selectUsername(userId);
+            String imgId = infosList.get(i).getIdImg();
+            String imgName = imageMapper.selectImageName(imgId);
+            String text = infosList.get(i).getText();
+            String time = labelInfosMapper.selectTime(taskId,imgId,userId);
+            //组成键值对形式
+            Map<String,String> tmp = new LinkedHashMap<>();
+            tmp.put("图片id",imgId);
+            tmp.put("图片名",imgName);
+            tmp.put("标注者用户名",username);
+            tmp.put("标注结果",text);
+            tmp.put("操作时间",time);
+            arr.add(tmp);
+        }
+        String taskName = baseMapper.selectTaskName(taskId);
+        String description = baseMapper.selectTaskDescription(taskId);
+        //添加返回
+        result.fluentPut("dataArr",arr).fluentPut("exportName",taskName).fluentPut("exportHeader",description);
+
         return result;
     }
 }

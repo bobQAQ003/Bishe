@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
+import java.sql.Timestamp;
+
 @Data
 @TableName(value = "label_infos")
 public class LabelInfos {
@@ -35,5 +37,8 @@ public class LabelInfos {
 
     @TableField(value = "height")
     private Double height;
+
+//    @TableField(value = "created_at")
+//    private Timestamp createdAt;
 
 }

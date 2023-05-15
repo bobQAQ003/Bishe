@@ -80,6 +80,7 @@
           <el-table-column label="操作">
             <template slot-scope="scope">
               <el-button type="success" @click="handleShow(scope.row)">查看情况<i class="el-icon-edit"></i></el-button>
+              <el-button @click="handleExport(scope.row)">导出数据<i class="el-icon-edit"></i></el-button>
               <el-button type="danger" @click="handleDelete(scope.row)">删除<i class="el-icon-remove-outline"></i></el-button>
             </template>
           </el-table-column>
@@ -118,15 +119,12 @@
 <script>
 import request from "@/utils/request";
 import axios from 'axios';
+import * as XLSX from 'xlsx'
+import {saveAs} from 'file-saver'
+
 
 export default {
   name: "publishView",
-  props: {
-    userId: {
-      type: String,
-      required: true
-    }
-  },  
   data() {
     return {
       userId: null,
@@ -181,6 +179,7 @@ export default {
       imgUploadSuccess: false,          //上传图片是否成功
       predictData: [],                  //预期结果展示   
       dialogTableVisible: false,
+      dataArr:[],                       //下载数据
     };
   },
   created(){
@@ -355,6 +354,14 @@ export default {
       })
     },
 
+    //新增任务-对话框关闭前
+    handleClose(done){
+      this.$refs.taskForm.resetFields();
+      this.fileList = []
+      done()
+    },
+
+    //展示标注情况
     handleShow(task){
       this.dialogTableVisible = true
       request.get("/tasks/workCheck",{
@@ -368,12 +375,43 @@ export default {
       })
     },
 
-    //对话框关闭前
-    handleClose(done){
-      this.$refs.taskForm.resetFields();
-      this.fileList = []
-      done()
+    //导出数据
+    handleExport(task){
+      request.get("/tasks/export",{
+        params:{
+          taskId: task.taskId
+        }
+      }).then(response => {
+        if(response.dataArr.length == 0){
+          this.$message.info("暂无标注信息")
+        }else{
+          let exportHeader = response.exportHeader
+          let exportName = response.exportName
+          const jsonData = response.dataArr
+          // 创建工作簿
+          const workbook = XLSX.utils.book_new()
+          // 创建工作表
+          const worksheet = XLSX.utils.json_to_sheet(jsonData);
+            console.log(worksheet)
+          // 将工作表添加到工作簿
+          XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
+          // 将工作簿转换为二进制数据流
+          const excelData = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+          // 创建Blob对象
+          const blob = new Blob([excelData], { type: 'application/octet-stream' });
+          // 保存文件
+          saveAs(blob, exportName + '.xlsx');
+          const fields = {
+            '图片id': 'imgId',
+            '图片名': 'imgName',
+            '标注者用户名': 'username',
+            '标注结果': 'text',
+            '操作时间': 'time'
+          }
+        }
+      })
     },
+
 
     handleSizeChange(pageSize){
       this.pageSize = pageSize

@@ -13,4 +13,10 @@ public interface TasksMapper extends BaseMapper<Tasks> {
     // 根据taskId查询任务信息
     @Select("SELECT * FROM tasks WHERE task_id = #{taskId}")
     Tasks selectTaskInfoByTaskId(@Param("taskId") String taskId);
+
+    @Select("SELECT name FROM tasks WHERE task_id = #{taskId}")
+    String selectTaskName(@Param("taskId") String taskId);
+
+    @Select("SELECT description FROM tasks WHERE task_id = #{taskId}")
+    String selectTaskDescription(@Param("taskId") String taskId);
 }

@@ -12,4 +12,8 @@ public interface ImageMapper extends BaseMapper<Image> {
     //根据imageId找到图片url
     @Select("SELECT url FROM image WHERE image_id = #{imageId}")
     String selectUrlByImageId(@Param("imageId") String imageId);
+
+    //根据imageId找到图片名
+    @Select("SELECT image_name FROM image WHERE image_id = #{imageId}")
+    String selectImageName(@Param("imageId") String imageId);
 }
