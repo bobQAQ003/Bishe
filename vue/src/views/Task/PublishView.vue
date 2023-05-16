@@ -5,14 +5,12 @@
                 <div style="margin: 10px">
                     <el-input
                         style="width: 200px; margin-right: 5px"
-                        placeholder="请输入任务名"
-                        suffix-icon="el-icon-search"
+                        placeholder="请输入任务名" suffix-icon="el-icon-search"
                         v-model="title"
                     ></el-input>
                     <el-input
                         style="width: 200px; margin-right: 5px"
-                        placeholder="请输入任务类型"
-                        suffix-icon="el-icon-message"
+                        placeholder="请输入任务类型" suffix-icon="el-icon-message"
                         v-model="taskType"
                     ></el-input>
                     <el-button type="primary" @click="load">搜索</el-button>
@@ -29,8 +27,7 @@
                 <el-dialog
                     title="新添任务信息"
                     :visible.sync="dialogFormVisible"
-                    destroy-on-close="true"
-                    width="40%"
+                    destroy-on-close="true" width="40%"
                     :before-close="handleClose"
                 >
                     <el-form
@@ -42,60 +39,32 @@
                         label-position="left"
                     >
                         <el-form-item label="任务名称" prop="name">
-                            <el-input
-                                v-model="taskForm.name"
-                                placeholder="请输入内容"
-                                maxlength="20"
-                                show-word-limit
-                            ></el-input>
+                            <el-input v-model="taskForm.name"  placeholder="请输入内容"  maxlength="20" show-word-limit ></el-input>
                         </el-form-item>
                         <el-form-item label="任务类型" prop="taskType">
-                            <el-select
-                                v-model="taskForm.taskType"
-                                placeholder="请选择"
-                            >
-                                <el-option
-                                    v-for="item in typeOptions"
-                                    :key="item.value"
-                                    :label="item.label"
-                                    :value="item.value"
-                                >
+                            <el-select v-model="taskForm.taskType" placeholder="请选择" >
+                                <el-option v-for="item in typeOptions" :key="item.value" :label="item.label" :value="item.value" >
                                 </el-option>
                             </el-select>
                         </el-form-item>
                         <el-form-item label="任务描述" prop="description">
-                            <el-input
-                                v-model="taskForm.description"
-                                placeholder="请输入内容"
-                                maxlength="50"
-                                show-word-limit
-                            ></el-input>
+                            <el-input v-model="taskForm.description" placeholder="请输入内容" maxlength="50" show-word-limit ></el-input>
                         </el-form-item>
                         <el-form-item label="任务积分" prop="credits">
-                            <el-select
-                                v-model="taskForm.credits"
-                                placeholder="请选择"
-                            >
+                            <el-select v-model="taskForm.credits" placeholder="请选择">
                                 <el-option
                                     v-for="item in creditsOptions"
                                     :key="item.value"
                                     :label="item.label"
                                     :value="item.value"
-                                >
-                                </el-option>
+                                ></el-option>
                             </el-select>
                         </el-form-item>
                         <el-form-item label="任务要求" prop="demand">
-                            <el-input
-                                v-model="taskForm.demand"
-                                placeholder="请输入准确度要求，如0.8"
-                            ></el-input>
+                            <el-input v-model="taskForm.demand" placeholder="请输入准确度要求，如0.8,数值在0~1之间"></el-input>
                         </el-form-item>
                         <el-form-item label="预期结果" prop="expect">
-                            <el-input
-                                v-model="taskForm.expect"
-                                placeholder="请输入预期结果，如cat、dog"
-                            ></el-input>
+                            <el-input v-model="taskForm.expect" placeholder="请输入预期结果，如cat、dog"></el-input>
                         </el-form-item>
                         <el-form-item label="图片上传">
                             <el-upload
@@ -120,22 +89,15 @@
                                     size="small"
                                     type="success"
                                     @click="submitUpload"
-                                    v-loading.fullscreen.lock="
-                                        fullscreenLoading
-                                    "
-                                    >上传到服务器</el-button
-                                >
-                                <div slot="tip" class="el-upload__tip">
-                                    只能上传jpg/png文件，且文件名不能包含中文
-                                </div>
+                                    v-loading.fullscreen.lock="fullscreenLoading"
+                                >上传到服务器</el-button>
+                                <div slot="tip" class="el-upload__tip">只能上传jpg/png文件，且文件名不能包含中文</div>
                             </el-upload>
                         </el-form-item>
                     </el-form>
                     <div slot="footer" class="dialog-footer">
                         <el-button @click="cancel">取 消</el-button>
-                        <el-button type="primary" @click="save"
-                            >确 定</el-button
-                        >
+                        <el-button type="primary" @click="handleValidate" >确 定</el-button>
                     </div>
                 </el-dialog>
 
@@ -145,61 +107,25 @@
                     stripe="true"
                     @selection-change="handleSelectionChange"
                 >
-                    <el-table-column
-                        type="selection"
-                        width="55"
-                    ></el-table-column>
+                    <el-table-column type="selection" width="55" ></el-table-column>
                     <!-- s<el-table-column prop="taskId" label="任务ID" width="150" ></el-table-column> -->
-                    <el-table-column
-                        prop="name"
-                        label="任务名"
-                        width="140"
-                    ></el-table-column>
-                    <el-table-column
-                        prop="taskType"
-                        label="任务类型"
-                        width="120"
-                    ></el-table-column>
-                    <el-table-column
-                        prop="description"
-                        label="任务描述"
-                    ></el-table-column>
+                    <el-table-column  prop="name" label="任务名" width="140" ></el-table-column>
+                    <el-table-column  prop="taskType" label="任务类型"  width="120" ></el-table-column>
+                    <el-table-column  prop="description" label="任务描述" ></el-table-column>
                     <el-table-column label="操作">
                         <template slot-scope="scope">
-                            <el-button
-                                type="success"
-                                @click="handleShow(scope.row)"
-                                >查看情况<i class="el-icon-edit"></i
-                            ></el-button>
-                            <el-button @click="handleExport(scope.row)"
-                                >导出数据<i class="el-icon-edit"></i
-                            ></el-button>
-                            <el-button
-                                type="danger"
-                                @click="handleDelete(scope.row)"
-                                >删除<i class="el-icon-remove-outline"></i
-                            ></el-button>
+                            <el-button type="success" @click="handleShow(scope.row)">查看情况<i class="el-icon-edit"></i></el-button>
+                            <el-button @click="handleExport(scope.row)">导出数据<i class="el-icon-edit"></i></el-button>
+                            <el-button type="danger"  @click="handleDelete(scope.row)">删除<i class="el-icon-remove-outline"></i></el-button>
                         </template>
                     </el-table-column>
                 </el-table>
 
                 <el-dialog title="标注情况" :visible.sync="dialogTableVisible">
                     <el-table :data="predictData">
-                        <el-table-column
-                            property="imageId"
-                            label="图片编号"
-                            width="150"
-                        ></el-table-column>
-                        <el-table-column
-                            property="predict"
-                            label="预期结果"
-                            width="150"
-                        ></el-table-column>
-                        <el-table-column
-                            property="url"
-                            label="图片"
-                            width="400"
-                        >
+                        <el-table-column property="imageId" label="图片编号" width="150"></el-table-column>
+                        <el-table-column property="predict" label="预期结果" width="150"></el-table-column>
+                        <el-table-column property="url" label="图片" width="400">
                             <template slot-scope="scope">
                                 <el-image
                                     :src="scope.row.url"
@@ -239,6 +165,18 @@ import { saveAs } from "file-saver";
 export default {
     name: "publishView",
     data() {
+        var checkDemand = (rule, value, callback) => {
+            const reg = /[\u4e00-\u9fa5]/;
+            if (!value || reg.test(value) || isNaN(parseFloat(value))) {
+                return callback(new Error("请按照正确的准确度格式"));
+            }else {
+                if(parseFloat(value) < 0 || parseFloat(value) > 1){
+                    return callback(new Error("数值在0~1之间"));
+                }else{
+                    return callback();
+                }
+            }
+        };
         return {
             userId: null,
             tableData: [
@@ -266,27 +204,16 @@ export default {
                     },
                 ],
                 description: [
-                    {
-                        required: true,
-                        message: "请输入任务描述",
-                        trigger: "blur",
-                    },
+                    {required: true, message: "请输入任务描述",trigger: "change",},
                 ],
-                credits: [{ required: true, trigger: "blur" }],
-                demand: [
-                    {
-                        required: true,
-                        message: "请输入正确的准确度",
-                        trigger: "blur",
-                    },
+                credits: [
+                    { required: true, trigger: "blur",trigger: "change" }
                 ],
-                expect: [
-                    {
-                        required: true,
-                        message: "请输入正确的预期值",
-                        trigger: "blur",
-                    },
+                demand: [{required: true, validator: checkDemand, trigger: "change"}
+                    // {required: true, message: "请输入正确的准确度",trigger: "blur",},
+                    // {type: 'number', message: '准确度为数字值', trigger: "change"},
                 ],
+                expect: [{required: true, message: "请输入正确的预期值",trigger: "blur",}],
             },
             typeOptions: [
                 //类型选项
@@ -425,7 +352,18 @@ export default {
                 });
         },
 
-        //在保存发布任务前
+        //保存前的校验
+        handleValidate(){
+            this.$refs.taskForm.validate((valid) => {
+                if(valid){
+                    this.save()
+                }else{
+                    return
+                }
+            })
+        },
+
+        //在保存发布任务前,提取出图片id
         beforeSave(taskId) {
             //this.beforeUpload()
             let taskImg = [];
@@ -438,13 +376,6 @@ export default {
                 taskImg.push(tmp);
             });
             return taskImg;
-        },
-
-        //取消添加
-        cancel() {
-            this.dialogFormVisible = false;
-            this.taskForm = {};
-            this.fileList = [];
         },
 
         //保存发布的任务
@@ -500,6 +431,13 @@ export default {
                     this.taskForm = {};
                     this.load();
                 });
+        },
+
+        //取消添加
+        cancel() {
+            this.dialogFormVisible = false;
+            this.taskForm = {};
+            this.fileList = [];
         },
 
         //新增任务-对话框关闭前

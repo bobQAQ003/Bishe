@@ -95,25 +95,25 @@ export default {
         submitForm() {
             this.$refs.loginForm.validate((valid) => {
                 if (valid) {
-                    this.loginForm.password = CryptoJS.MD5(
-                        this.loginForm.password
-                    ).toString();
-                    this.handleLogin();
+                    //this.loginForm.password = CryptoJS.MD5(this.loginForm.password).toString();
+                    const formData = Object.assign({}, this.loginForm);
+                    formData.password = CryptoJS.MD5(formData.password).toString()
+                    this.handleLogin(formData);
                 } else {
                     return;
                 }
             });
         },
         //请求登录
-        handleLogin() {
-            //console.log(this.loginForm);
+        handleLogin(formData) {
+            console.log(formData);
             request
-                .post("/user/login", this.loginForm)
+                .post("/user/login", formData)
                 .then((response) => {
                     switch (response.msg) {
                         case "success":
                             this.$message.success("登录成功");
-                            if (this.loginForm.username == "admin") {
+                            if (formData.username == "admin") {
                                 // 如果登录成功，保存用户名到本地存储
                                 //localStorage.setItem("userId", response.userId);
                                 //用于路由守卫
@@ -145,7 +145,7 @@ export default {
                     }
                 })
                 .catch((error) => {
-                    this.$message.error("未知错误");
+                    this.$message.error("网络错误");
                 });
         },
         //注册
