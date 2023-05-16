@@ -55,7 +55,7 @@ export default {
   },
   mounted() {
     // 当组件挂载完成后，检查本地存储中是否保存了用户名
-    const userId = localStorage.getItem("userId")
+    const userId = sessionStorage.getItem("userId")
     if (userId) {
       // 如果有用户名，则将其保存到数据属性中
       this.userId = userId

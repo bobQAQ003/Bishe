@@ -172,7 +172,7 @@ export default{
     }
   },
   async created(){
-    this.userId = localStorage.getItem("userId")
+    this.userId = sessionStorage.getItem("userId")
     this.taskId = this.$route.query.infos.taskId
     let images = this.$route.query.infos.images;
     this.expect = this.$route.query.infos.expect;

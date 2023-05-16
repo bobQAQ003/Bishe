@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.example.springboot.entity.Tasks;
+import com.example.springboot.service.SelectionService;
 import com.example.springboot.service.TaskImageService;
 import com.example.springboot.service.TasksService;
 import com.example.springboot.util.SaveRequest;
@@ -21,6 +22,9 @@ public class TasksController {
 
     @Autowired
     private TaskImageService taskImageService;
+
+    @Autowired
+    private SelectionService selectionService;
 
     @PostMapping("")
     public List<Tasks> allTasks(){
@@ -87,10 +91,25 @@ public class TasksController {
         return tasksService.getPagesInfo(pageNum,pageSize,name,taskType);
     }
 
-    //删除某一任务
-    @DeleteMapping("/del/{id}")
-    public boolean delete(@PathVariable String id){
+    //admin-删除某一任务
+    @DeleteMapping("/adminDel/{id}")
+    public boolean adminDelete(@PathVariable String id){
 
         return tasksService.removeById(id);
+    }
+
+    //user-删除某一发布任务
+    @DeleteMapping("/userDel/{taskId}")
+    public boolean userPublicDelete(@PathVariable String taskId){
+
+        return tasksService.removePublic(taskId);
+    }
+
+    //user-删除某一已选择任务
+    @GetMapping("/userDel")
+    public boolean userChosedDelete(@RequestParam String taskId,
+                                    @RequestParam String userId){
+
+        return tasksService.removeChosed(taskId,userId);
     }
 }

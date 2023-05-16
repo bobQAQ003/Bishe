@@ -8,9 +8,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.example.springboot.entity.Image;
-import com.example.springboot.entity.LabelInfos;
-import com.example.springboot.entity.Tasks;
+import com.example.springboot.entity.*;
 import com.example.springboot.mapper.*;
 import com.example.springboot.util.ResultIntegration;
 import com.example.springboot.util.TaskAssign;
@@ -34,6 +32,9 @@ public class TasksService extends ServiceImpl<TasksMapper, Tasks>{
 
     @Resource
     private LabelInfosMapper labelInfosMapper;
+
+    @Resource
+    private SelectionMapper selectionMapper;
 
     /**
      * @description admin获取所有用户发布任务信息
@@ -211,5 +212,47 @@ public class TasksService extends ServiceImpl<TasksMapper, Tasks>{
         result.fluentPut("dataArr",arr).fluentPut("exportName",taskName).fluentPut("exportHeader",description);
 
         return result;
+    }
+
+    //user-删除某一已选择任务
+    public boolean removeChosed(String taskId, String userId) {
+        QueryWrapper<Selection> selectionWrapper = new QueryWrapper<>();
+        selectionWrapper.eq("user_id",userId).eq("task_id",taskId);
+        int i = selectionMapper.delete(selectionWrapper);
+
+        QueryWrapper<LabelInfos> infosWrapper = new QueryWrapper<>();
+        infosWrapper.eq("id_task",taskId).eq("id_user",userId);
+        int j = labelInfosMapper.delete(infosWrapper);
+
+        if (i > 0){
+            return true;
+        }
+        return  false;
+    }
+
+    //user-删除某一发布任务
+    public boolean removePublic(String taskId) {
+        QueryWrapper<Selection> selectionWrapper = new QueryWrapper<>();
+        selectionWrapper.eq("task_id",taskId);
+
+        QueryWrapper<LabelInfos> infosWrapper = new QueryWrapper<>();
+        infosWrapper.eq("id_task",taskId);
+
+        QueryWrapper<TaskImage> taskImageWrapper = new QueryWrapper<>();
+        taskImageWrapper.eq("task_id",taskId);
+
+        QueryWrapper<Image> imageWrapper = new QueryWrapper<>();
+        String imgId = taskImageMapper.selectImageIdByTaskId(taskId);
+        imageWrapper.eq("image_id",imgId);
+
+        int i = selectionMapper.delete(selectionWrapper);
+        int m = labelInfosMapper.delete(infosWrapper);
+        int n = taskImageMapper.delete(taskImageWrapper);
+        int k = imageMapper.delete(imageWrapper);
+        int j = baseMapper.deleteById(taskId);
+        if (j > 0){
+            return true;
+        }
+        return false;
     }
 }

@@ -115,19 +115,16 @@ export default {
                             this.$message.success("登录成功");
                             if (this.loginForm.username == "admin") {
                                 // 如果登录成功，保存用户名到本地存储
-                                localStorage.setItem("userId", response.userId);
+                                //localStorage.setItem("userId", response.userId);
                                 //用于路由守卫
                                 window.sessionStorage.setItem("userId",response.userId);
                                 this.$router.push("/admin");
                                 this.resetForm("loginForm");
                             } else {
                                 // 如果登录成功，保存用户名到本地存储
-                                localStorage.setItem("userId", response.userId);
+                                //localStorage.setItem("userId", response.userId);
                                 //用于路由守卫
-                                window.sessionStorage.setItem(
-                                    "userId",
-                                    response.userId
-                                );
+                                window.sessionStorage.setItem("userId",response.userId);
                                 // 触发一个事件，将用户ID传递给父组件
                                 this.$emit("login-success", response.userId);
                                 this.$router.push("/index/home");

@@ -44,7 +44,7 @@ public class UserController {
         return userService.getInfos(pageNum,pageSize,username,nickname);
     }
 
-    //删除
+    //admin-用户注销删除
     @DeleteMapping("/del/{id}")
     public boolean delete(@PathVariable String id) {
         return userService.removeById(id);

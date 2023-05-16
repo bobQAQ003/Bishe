@@ -62,6 +62,7 @@ public class SelectionService extends ServiceImpl<SelectionMapper, Selection> {
         JSONObject jsonObject = new JSONObject();
         //根据用户id找到所有任务id
         List<String> taskIds = selectionMapper.selectTaskIdsByUserId(userId);
+        if (taskIds.size() == 0)return jsonObject;
         //分页对象
         IPage<Tasks> page = new Page<>(pageNum, pageSize);
         //查询

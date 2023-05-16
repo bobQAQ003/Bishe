@@ -31,7 +31,7 @@ export default {
   },
   created(){
     //请求分页查询数据
-    this.userId = localStorage.getItem("userId")
+    this.userId = sessionStorage.getItem("userId")
     this.load()
   },
   methods: {
