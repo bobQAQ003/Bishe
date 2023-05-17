@@ -6,10 +6,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.springboot.entity.LabelInfos;
 import com.example.springboot.entity.Selection;
 import com.example.springboot.entity.User;
-import com.example.springboot.mapper.LabelInfosMapper;
-import com.example.springboot.mapper.SelectionMapper;
-import com.example.springboot.mapper.TasksMapper;
-import com.example.springboot.mapper.UserMapper;
+import com.example.springboot.mapper.*;
 import com.example.springboot.util.ResultIntegration;
 import org.springframework.stereotype.Service;
 
@@ -27,6 +24,8 @@ public class LabelInfosService extends ServiceImpl<LabelInfosMapper, LabelInfos>
     private TasksMapper tasksMapper;
     @Resource
     private SelectionMapper selectionMapper;
+    @Resource
+    private TaskImageMapper taskImageMapper;
 
     /**
      * @description 每个任务结束后点击按钮触发,包括准确率计算，积分结算
@@ -47,11 +46,21 @@ public class LabelInfosService extends ServiceImpl<LabelInfosMapper, LabelInfos>
             //用户对每张图片的标注和预期结果的比较
             List<String> textInfo = baseMapper.selectAllTextById(id);
 
-            String predict = ResultIntegration.predict(textInfo);
-            System.out.println("预测结果:"+ predict + " 所有结果:" + textInfo.toString());
-            if (infosList.get(i).getText().equals(predict)){
-                right += 1;
+            //如果该图片的标注信息只有一条
+            if (textInfo.size() == 1){
+                String label = textInfo.get(0);
+                String predict = taskImageMapper.selectPredict(id);
+                if (label.equals(predict)) {
+                    right += 1;
+                }
+            }else {
+                String predict = ResultIntegration.predict(textInfo);
+                System.out.println("预测结果:"+ predict + " 所有结果:" + textInfo.toString());
+                if (infosList.get(i).getText().equals(predict)){
+                    right += 1;
+                }
             }
+
         }
         //更新该用户的准确度,更新用户积分
         User user = userMapper.selectById(userId);
