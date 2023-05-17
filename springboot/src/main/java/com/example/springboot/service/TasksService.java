@@ -147,8 +147,9 @@ public class TasksService extends ServiceImpl<TasksMapper, Tasks>{
         return TaskAssign.AssignByAccuracy(jsonArray,accuracy);
     }
 
+
     /**
-     * @description 包含结果整合的已发布任务情况查看
+     * @description 包含结果整合的已发布任务情况查看,包括图片的基本信息，预期结果、已设置的预期结果
      * @param[1] taskId
      * @return JSONArray
      * @time 2023/5/10 16:54
@@ -170,13 +171,27 @@ public class TasksService extends ServiceImpl<TasksMapper, Tasks>{
             List<String> textInfo = labelInfosMapper.selectAllTextById(id);
             String predict = ResultIntegration.predict(textInfo);
             imageObj.put("predict",predict);
+            String setPredict = taskImageMapper.selectPredict(id);
+            imageObj.put("setPredict",setPredict);
             result.add(imageObj);
         }
         return result;
     }
 
     /**
-     * @description 导出数据需要的
+     * @description 设置预期结果，防止每次第一位标注者的结果都是100%
+     * @param[1] imgId
+     * @param[2] setting
+     * @return boolean
+     * @time 2023/5/17 18:10
+     */
+    public boolean setPredict(String imgId,String setting){
+
+        return taskImageMapper.updatePredict(imgId,setting);
+    }
+
+    /**
+     * @description 导出为excel所需要的数据
      * @param[1] taskId
      * @return JSONObject
      * @time 2023/5/14 18:57

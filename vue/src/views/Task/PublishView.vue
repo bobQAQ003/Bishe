@@ -18,25 +18,19 @@
                 </div>
 
                 <div style="margin: 10px">
-                    <el-button type="primary" @click="taskAdd"
-                        >新增 <i class="el-icon-circle-plus-outline"></i
-                    ></el-button>
+                    <el-button type="primary" @click="taskAdd">新增 <i class="el-icon-circle-plus-outline"></i></el-button>
                     <!-- <el-button type="danger" @click="delBatch">批量删除 <i class="el-icon-remove-outline"></i></el-button> -->
                 </div>
 
-                <el-dialog
-                    title="新添任务信息"
+                <el-dialog title="新添任务信息"
                     :visible.sync="dialogFormVisible"
                     destroy-on-close="true" width="40%"
                     :before-close="handleClose"
                 >
-                    <el-form
-                        :model="taskForm"
-                        :rules="taskRules"
+                    <el-form :model="taskForm" :rules="taskRules"
                         label-width="80px"
                         ref="taskForm"
-                        size="small"
-                        label-position="left"
+                        size="small" label-position="left"
                     >
                         <el-form-item label="任务名称" prop="name">
                             <el-input v-model="taskForm.name"  placeholder="请输入内容"  maxlength="20" show-word-limit ></el-input>
@@ -115,24 +109,30 @@
                     <el-table-column label="操作">
                         <template slot-scope="scope">
                             <el-button type="success" @click="handleShow(scope.row)">查看情况<i class="el-icon-edit"></i></el-button>
-                            <el-button @click="handleExport(scope.row)">导出数据<i class="el-icon-edit"></i></el-button>
+                            <el-button @click="handleExport(scope.row)">导出数据<i class="el-icon-download"></i></el-button>
                             <el-button type="danger"  @click="handleDelete(scope.row)">删除<i class="el-icon-remove-outline"></i></el-button>
                         </template>
                     </el-table-column>
                 </el-table>
 
-                <el-dialog title="标注情况" :visible.sync="dialogTableVisible">
-                    <el-table :data="predictData">
+                <el-dialog title="标注情况" :visible.sync="predictTableVisible">
+                    <el-table :data="predictData" border="stripe" stripe="true">
                         <el-table-column property="imageId" label="图片编号" width="150"></el-table-column>
                         <el-table-column property="predict" label="预期结果" width="150"></el-table-column>
-                        <el-table-column property="url" label="图片" width="400">
+                        <el-table-column property="url" label="图片" width="150">
                             <template slot-scope="scope">
                                 <el-image
                                     :src="scope.row.url"
-                                    fit="fill"
+                                    fit="scale-down"
                                     :lazy="true"
-                                    style="width: 50px; height: 50px"
+                                    style="width: 60px; height: 60px"
                                 ></el-image>
+                            </template>
+                        </el-table-column>
+                        <el-table-column property="setPredict" label="已设置的结果" width="150"></el-table-column>
+                        <el-table-column label="操作">
+                            <template slot-scope="opration">
+                                <el-button type="text"  @click="setPredict(opration.row)">设置</el-button>
                             </template>
                         </el-table-column>
                     </el-table>
@@ -250,8 +250,20 @@ export default {
             imgInfos: [],
             imgUploadSuccess: false, //上传图片是否成功
             predictData: [], //预期结果展示
-            dialogTableVisible: false,
+            predictTableVisible: false,
+            setTableVisible: false,//设置结果
+            settingData: [
+                {
+                    imgName: "ceshi",
+                    url: "https://img1.baidu.com/it/u=1960110688,1786190632&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=281"
+                },
+                {
+                    imgName: "ceshi",
+                    url: "https://img1.baidu.com/it/u=1960110688,1786190632&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=281"
+                },
+            ],
             dataArr: [], //下载数据
+
         };
     },
     created() {
@@ -447,9 +459,35 @@ export default {
             done();
         },
 
+        //设置预期结果,避免第一个用户总是标注准确率为100%
+        setPredict(image){
+            this.$prompt('请输入预期值', '提示', {
+                confirmButtonText: '确定',
+                cancelButtonText: '取消',
+            }).then(({ value }) => {
+                request.get("/tasks/setPredict",{
+                    params:{
+                        imgId: image.imageId,
+                        setting: value
+                    }
+                }).then(res => {
+                    this.$message.success("修改成功")
+                    this.predictTableVisible = false
+                }).catch(error =>{
+                    this.$message.error("Net Error")
+                })
+
+            }).catch(() => {
+                this.$message({
+                    type: 'info',
+                    message: '取消输入'
+                });       
+            });
+        },
+
         //展示标注情况
         handleShow(task) {
-            this.dialogTableVisible = true;
+            this.predictTableVisible = true;
             request
                 .get("/tasks/workCheck", {
                     params: {
@@ -534,6 +572,7 @@ export default {
             })
         },
 
+        //分页数据变化
         handleSizeChange(pageSize) {
             this.pageSize = pageSize;
             this.load();

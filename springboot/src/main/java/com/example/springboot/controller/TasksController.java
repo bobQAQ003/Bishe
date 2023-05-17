@@ -73,6 +73,14 @@ public class TasksController {
         return tasksService.workCheck(taskId);
     }
 
+    //设置用户发布的某一条任务的预期结果
+    @GetMapping("/setPredict")
+    public boolean setPredict(@RequestParam String imgId,
+                             @RequestParam String setting){
+
+        return tasksService.setPredict(imgId,setting);
+    }
+
     //导出当前用户发布的某一条任务的工作结果
     @GetMapping("/export")
     public JSONObject exportExcel(@RequestParam String taskId){
